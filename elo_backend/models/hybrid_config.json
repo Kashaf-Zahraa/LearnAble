@@ -1,0 +1,18 @@
+{
+    "model_name": "Elo + XGBoost Hybrid",
+    "elo_weight": 0.5,
+    "xgboost_weight": 0.5,
+    "feature_columns": [
+        "previous_accuracy",
+        "recent_accuracy",
+        "total_attempts",
+        "previous_avg_time",
+        "question_previous_accuracy",
+        "question_previous_attempts",
+        "student_elo",
+        "question_elo",
+        "part"
+    ],
+    "default_elo_rating": 1200,
+    "elo_k_factor": 32
+}

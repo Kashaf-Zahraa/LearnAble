@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'QuizScreen.dart';
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
 import '../Widgets/app_sizes.dart';
@@ -120,12 +120,30 @@ class SubjectLibraryTab extends StatelessWidget {
             _SubjectRow(
               subject: s,
               isPick: mine.contains(s.id),
-              onTap: () => _soon(
-                context,
-                s.premium
-                    ? 'Premium subjects need a grown-up to unlock.'
-                    : '${s.name} journeys jald aa rahe hain',
-              ),
+              onTap: () {
+                if (s.premium) {
+                  _soon(context, 'Premium subjects need a grown-up to unlock.');
+                  return;
+                }
+
+                if (!mine.contains(s.id)) {
+                  _soon(context, 'Please select this subject first.');
+                  return;
+                }
+
+                if (s.id == 'math') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const QuizScreen(
+                        subjectName: 'Mathematics',
+                      ),
+                    ),
+                  );
+                } else {
+                  _soon(context, '${s.name} quizzes are coming soon.');
+                }
+              },
             ),
             SizedBox(height: AppSpace.s10),
           ],

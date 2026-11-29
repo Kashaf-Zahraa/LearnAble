@@ -14,12 +14,18 @@ from argon2.exceptions import (
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
-
+from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()
 
 app = FastAPI(title="LearnAble API")
 
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # ============================================================
 # PASSWORD HASHING
 # ============================================================
@@ -367,7 +373,8 @@ def save_learner_subjects(
                         """
                         INSERT INTO learner_subjects
                             (learner_id, subject_id)
-                        VALUES (%s, %s)
+                        VALUES (%s, %s) ON CONFLICT (learner_id, subject_id)
+                        DO NOTHING
                         """,
                         (
                             learner_id,
@@ -386,6 +393,13 @@ def save_learner_subjects(
             detail="Unable to save subjects",
         )
 
+#Quiz Answer ---
+
+class QuizAnswer(BaseModel):
+    learner_id: UUID
+    question_id: UUID
+    selected_answer: str = Field(min_length=1)
+    response_time_seconds: int = Field(ge=0)
 
 # ============================================================
 # NAME + PASSWORD LOGIN MODEL
@@ -530,3 +544,292 @@ def get_learner_profile(learner_id: UUID):
             status_code=503,
             detail="Unable to retrieve learner profile",
         )
+
+#Emaan ->
+# ============================================================
+# FETCH QUIZ QUESTIONS
+# ============================================================
+
+
+@app.get("/quiz/questions/{learner_id}")
+def get_quiz_questions(
+    learner_id: UUID,
+    subject_name: str
+):
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                # Get learner's grade
+                cur.execute(
+                    """
+                    SELECT grade
+                    FROM learners
+                    WHERE learner_id = %s
+                    """,
+                    (learner_id,)
+                )
+
+                learner = cur.fetchone()
+
+                if learner is None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Learner not found"
+                    )
+
+                grade = learner[0]
+
+                # Verify subject enrollment and get learner Elo
+                cur.execute(
+                    """
+                    SELECT le.rating
+                    FROM learner_subjects ls
+                    JOIN subjects s
+                        ON ls.subject_id = s.subject_id
+                    JOIN learner_elo le
+                        ON le.learner_id = ls.learner_id
+                        AND le.subject_id = ls.subject_id
+                    WHERE ls.learner_id = %s
+                      AND s.subject_name = %s
+                    """,
+                    (learner_id, subject_name)
+                )
+
+                enrollment = cur.fetchone()
+
+                if enrollment is None:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Learner is not enrolled in this subject or Elo rating is missing"
+                    )
+
+                learner_rating = float(enrollment[0])
+
+                # Fetch questions, prioritizing unanswered
+                # questions closest to learner's Elo rating
+                cur.execute(
+                    """
+                    SELECT
+                        q.question_id,
+                        q.question_text,
+                        q.question_type,
+                        q.options
+                    FROM questions q
+                    JOIN subjects s
+                        ON q.subject_id = s.subject_id
+                    JOIN question_elo qe
+                        ON qe.question_id = q.question_id
+                    WHERE s.subject_name = %s
+                      AND q.grade = %s
+                      AND q.is_active = TRUE
+                    ORDER BY
+                        CASE
+                            WHEN EXISTS (
+                                SELECT 1
+                                FROM quiz_attempts qa
+                                WHERE qa.learner_id = %s
+                                  AND qa.question_id = q.question_id
+                            )
+                            THEN 1
+                            ELSE 0
+                        END ASC,
+                        ABS(qe.rating - %s) ASC,
+                        q.created_at ASC
+                    """,
+                    (
+                        subject_name,
+                        grade,
+                        learner_id,
+                        learner_rating
+                    )
+                )
+
+                rows = cur.fetchall()
+
+        return {
+            "learner_id": str(learner_id),
+            "grade": grade,
+            "subject": subject_name,
+            "learner_elo": learner_rating,
+            "total_questions": len(rows),
+            "questions": [
+                {
+                    "question_id": str(row[0]),
+                    "question_text": row[1],
+                    "question_type": row[2],
+                    "options": row[3]
+                }
+                for row in rows
+            ]
+        }
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to retrieve quiz questions"
+        )
+
+#Answer submission
+
+# ============================================================
+# SUBMIT ANSWER AND UPDATE ELO
+# ============================================================
+
+@app.post("/quiz/submit")
+def submit_quiz_answer(answer: QuizAnswer):
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                # Get question details and lock its Elo row
+                cur.execute(
+                    """
+                    SELECT
+                        q.subject_id,
+                        q.correct_answer,
+                        q.explanation,
+                        qe.rating
+                    FROM questions q
+                    JOIN question_elo qe
+                        ON q.question_id = qe.question_id
+                    WHERE q.question_id = %s
+                    FOR UPDATE OF qe
+                    """,
+                    (answer.question_id,)
+                )
+
+                question = cur.fetchone()
+
+                if question is None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Question not found"
+                    )
+
+                subject_id, correct_answer, explanation, question_elo = question
+
+                # Verify learner is enrolled in the question's subject
+                cur.execute(
+                    """
+                    SELECT rating
+                    FROM learner_elo
+                    WHERE learner_id = %s
+                      AND subject_id = %s
+                    FOR UPDATE
+                    """,
+                    (answer.learner_id, subject_id)
+                )
+
+                learner = cur.fetchone()
+
+                if learner is None:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Learner is not enrolled in this subject"
+                    )
+
+                learner_elo = float(learner[0])
+                question_elo = float(question_elo)
+
+                # Check answer
+                is_correct = (
+                    answer.selected_answer.strip().casefold()
+                    == correct_answer.strip().casefold()
+                )
+
+                # Calculate Elo expected probability
+                elo_probability = 1 / (
+                    1 + 10 ** (
+                        (question_elo - learner_elo) / 400
+                    )
+                )
+
+                # Elo rating update
+                k_factor = 32
+                actual_score = 1 if is_correct else 0
+
+                new_learner_elo = learner_elo + (
+                    k_factor * (actual_score - elo_probability)
+                )
+
+                new_question_elo = question_elo - (
+                    k_factor * (actual_score - elo_probability)
+                )
+
+                # Record attempt
+                cur.execute(
+                    """
+                    INSERT INTO quiz_attempts (
+                        learner_id,
+                        question_id,
+                        selected_answer,
+                        is_correct,
+                        response_time_seconds,
+                        predicted_probability,
+                        learner_elo_before,
+                        question_elo_before
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        answer.learner_id,
+                        answer.question_id,
+                        answer.selected_answer,
+                        is_correct,
+                        answer.response_time_seconds,
+                        elo_probability,
+                        learner_elo,
+                        question_elo
+                    )
+                )
+
+                # Update learner rating
+                cur.execute(
+                    """
+                    UPDATE learner_elo
+                    SET rating = %s,
+                        total_attempts = total_attempts + 1,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE learner_id = %s
+                      AND subject_id = %s
+                    """,
+                    (
+                        new_learner_elo,
+                        answer.learner_id,
+                        subject_id
+                    )
+                )
+
+                # Update question rating
+                cur.execute(
+                    """
+                    UPDATE question_elo
+                    SET rating = %s,
+                        total_attempts = total_attempts + 1,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE question_id = %s
+                    """,
+                    (
+                        new_question_elo,
+                        answer.question_id
+                    )
+                )
+
+        return {
+            "is_correct": is_correct,
+            "correct_answer": correct_answer,
+            "explanation": explanation,
+            "elo_probability": round(elo_probability, 4),
+            "previous_learner_elo": round(learner_elo, 2),
+            "new_learner_elo": round(new_learner_elo, 2),
+            "new_question_elo": round(new_question_elo, 2)
+        }
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to submit quiz answer"
+        )
+

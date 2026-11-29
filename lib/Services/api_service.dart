@@ -209,4 +209,65 @@ class ApiService {
 
     throw Exception(_getErrorMessage(response));
   }
+// #Emaan ->
+  // ============================================================
+  // GET QUIZ QUESTIONS
+  // ============================================================
+
+  static Future<List<Map<String, dynamic>>> getQuizQuestions({
+    required String learnerId,
+    required String subjectName,
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl/quiz/questions/$learnerId',
+    ).replace(
+      queryParameters: {'subject_name': subjectName},
+    );
+
+    final response = await http.get(uri)
+        .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body)
+      as Map<String, dynamic>;
+
+      return List<Map<String, dynamic>>.from(
+        data['questions'],
+      );
+    }
+
+    throw Exception(_getErrorMessage(response));
+  }
+
+  // ============================================================
+  // SUBMIT QUIZ ANSWER
+  // ============================================================
+
+  static Future<Map<String, dynamic>> submitQuizAnswer({
+    required String learnerId,
+    required String questionId,
+    required String selectedAnswer,
+    required int responseTimeSeconds,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/quiz/submit'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'learner_id': learnerId,
+        'question_id': questionId,
+        'selected_answer': selectedAnswer,
+        'response_time_seconds': responseTimeSeconds,
+      }),
+    ).timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body)
+      as Map<String, dynamic>;
+    }
+
+    throw Exception(_getErrorMessage(response));
+  }
+
 }

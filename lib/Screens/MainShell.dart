@@ -7,7 +7,7 @@ import '../Widgets/screen_shell.dart';
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
 import '../Services/learner_storage.dart';
-
+import 'LearnerSettingsScreen.dart';
 import 'ChildHomeTab.dart';
 import 'SubjectLibraryTab.dart';
 import 'WelcomeScreen.dart';
@@ -142,16 +142,8 @@ class _MainShellState extends State<MainShell> {
       ),
 
       // SETTINGS
-      _ComingSoon(
-        icon: Icons.settings_rounded,
-        title: 'Settings',
-        message: 'Personalize your learning experience here soon.',
-        onHome: () {
-          setState(() {
-            _index = 0;
-          });
-        },
-      ),
+      // SETTINGS
+      const LearnerSettingsScreen(),
 
       // PROFILE
       _LearnerProfileTab(

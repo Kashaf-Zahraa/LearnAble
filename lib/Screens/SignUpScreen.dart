@@ -46,10 +46,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
         MaterialPageRoute(builder: (_) => const HomeScreen()),
             (route) => false,
       );
+    //} on FirebaseAuthException catch (e) {
+      //_showError(AuthService.errorMessage(e));
+    //} catch (_) {
+     // _showError('Kuch ghalat ho gaya. Dobara try karein.');
     } on FirebaseAuthException catch (e) {
-      _showError(AuthService.errorMessage(e));
-    } catch (_) {
-      _showError('Kuch ghalat ho gaya. Dobara try karein.');
+      debugPrint('FIREBASE AUTH ERROR');
+      debugPrint('Code: ${e.code}');
+      debugPrint('Message: ${e.message}');
+
+      _showError('${e.code}: ${AuthService.errorMessage(e)}');
+    } catch (e, stackTrace) {
+      debugPrint('GENERAL SIGNUP ERROR: $e');
+      debugPrint('$stackTrace');
+
+      _showError('Error: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

@@ -81,3 +81,5 @@ functions/node_modules/
 
 # Android generated build files
 /android/build/
+# Widget Preview related
+.widget_preview/
