@@ -196,8 +196,7 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                         onPressed: () =>
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) =>
-                                const SignUpScreen(),
+                                builder: (_) => SignUpScreen(role: grownUpType),
                               ),
                             ),
                       ),
@@ -223,7 +222,7 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) =>
-                                const LoginScreen(),
+                                LoginScreen(role: grownUpType),
                               ),
                             ),
                       ),
