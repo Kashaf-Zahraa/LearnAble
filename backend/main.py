@@ -1,835 +1,433 @@
-
-import os
-import time
-import threading
+from typing import Literal, Optional, List
 from uuid import UUID
 
-import psycopg
-from argon2 import PasswordHasher
-from argon2.exceptions import (
-    InvalidHashError,
-    VerificationError,
-    VerifyMismatchError,
-)
-from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-load_dotenv()
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from database import get_db
+from models import (
+    User, Admin, Parent, Teacher, Learner,
+    AccessibilityProfile, LearnerPreferences, LearnerSubject,
+)
+from security import verified_token, current_user
 
 app = FastAPI(title="LearnAble API")
 
+# Flutter web (browser) ke liye CORS. Android/iOS app ko iski zaroorat nahi,
+# lekin browser mein test karte waqt ye zaroori hai.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["*"],
     allow_headers=["*"],
 )
-# ============================================================
-# PASSWORD HASHING
-# ============================================================
 
-password_hasher = PasswordHasher()
+ROLE_TABLES = {"admin": Admin, "learner": Learner, "parent": Parent, "teacher": Teacher}
 
 
-def hash_learner_password(password: str) -> str:
-    return password_hasher.hash(password)
+class SyncIn(BaseModel):
+    name: str = Field(min_length=1, max_length=150)
+    role: Literal["learner", "parent", "teacher"] = "learner"
 
 
-def verify_learner_password(
-    password: str,
-    stored_hash: str,
-) -> bool:
-    try:
-        return password_hasher.verify(stored_hash, password)
-    except (
-        VerifyMismatchError,
-        VerificationError,
-        InvalidHashError,
-    ):
-        return False
+class ProfileIn(BaseModel):
+    nickname: str = Field(min_length=1, max_length=60)
+    age: int = Field(ge=1, le=120)
+    grade: str = Field(max_length=30)
+    avatar: str = Field(max_length=200)
+    learnerType: Optional[str] = Field(default=None, max_length=30)
+    accessibilityProfile: Optional[str] = Field(default=None, max_length=30)
 
 
-# ============================================================
-# DATABASE CONNECTION
-# ============================================================
-
-def get_db_connection():
-    return psycopg.connect(
-        host=os.getenv("DB_HOST"),
-        port=os.getenv("DB_PORT"),
-        dbname=os.getenv("DB_NAME"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        connect_timeout=5,
-    )
+class PrefsIn(BaseModel):
+    textSize: str = "Medium"
+    contrast: str = "Normal"
+    narration: bool = False
+    captions: str = "With sound"
+    signLanguage: str = "Off"
+    reducedMotion: bool = False
+    pace: str = "Normal"
+    simplified: str = "Off"
+    focusTimer: str = "Off"
 
 
-# ============================================================
-# BASIC LOGIN ATTEMPT LIMITING
-# Local prototype only. Resets when the server restarts.
-# ============================================================
-
-MAX_LOGIN_ATTEMPTS = 5
-LOGIN_WINDOW_SECONDS = 15 * 60
-
-_login_attempts = {}
-_login_lock = threading.Lock()
+class SubjectsIn(BaseModel):
+    subjects: List[str] = Field(max_length=20)
 
 
-def check_login_limit(client_key: str):
-    now = time.monotonic()
-
-    with _login_lock:
-        attempts = [
-            timestamp
-            for timestamp in _login_attempts.get(client_key, [])
-            if now - timestamp < LOGIN_WINDOW_SECONDS
-        ]
-
-        _login_attempts[client_key] = attempts
-
-        if len(attempts) >= MAX_LOGIN_ATTEMPTS:
-            raise HTTPException(
-                status_code=429,
-                detail=(
-                    "Too many login attempts. "
-                    "Please try again later."
-                ),
-            )
+class QuizAnswerIn(BaseModel):
+    question_id: UUID
+    selected_answer: str = Field(min_length=1, max_length=500)
+    response_time_seconds: int = Field(default=0, ge=0, le=3600)
 
 
-def record_failed_login(client_key: str):
-    now = time.monotonic()
-
-    with _login_lock:
-        attempts = [
-            timestamp
-            for timestamp in _login_attempts.get(client_key, [])
-            if now - timestamp < LOGIN_WINDOW_SECONDS
-        ]
-
-        attempts.append(now)
-        _login_attempts[client_key] = attempts
+def user_json(u: User) -> dict:
+    return {"id": str(u.id), "name": u.name, "email": u.email, "role": u.role}
 
 
-def clear_login_attempts(client_key: str):
-    with _login_lock:
-        _login_attempts.pop(client_key, None)
+def get_learner(user: User, db: Session) -> Learner:
+    learner = db.get(Learner, user.id)
+    if not learner:
+        learner = Learner(user_id=user.id)
+        db.add(learner)
+        db.commit()
+    return learner
 
-
-# ============================================================
-# LEARNER MATCHING
-# ============================================================
-
-def find_matching_learners(cur, name: str, password: str):
-    """
-    Find learners with the supplied name and verify
-    their stored Argon2 password hashes.
-
-    Passwords are never stored in plaintext.
-    """
-
-    cur.execute(
-        """
-        SELECT learner_id, password_hash
-        FROM learners
-        WHERE LOWER(TRIM(name)) = LOWER(TRIM(%s))
-          AND password_hash IS NOT NULL
-        """,
-        (name,),
-    )
-
-    matches = []
-
-    for learner_id, stored_hash in cur.fetchall():
-        if verify_learner_password(password, stored_hash):
-            matches.append(learner_id)
-
-    return matches
-
-
-# ============================================================
-# HOME
-# ============================================================
 
 @app.get("/")
-def home():
+def root():
+    return {"message": "LearnAble backend chal raha hai"}
+
+
+@app.get("/health/db")
+def health_db(db: Session = Depends(get_db)):
+    count = db.execute(
+        text("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'")
+    ).scalar()
+    return {"database": "connected", "tables": count}
+
+
+@app.post("/users/sync")
+def sync_user(data: SyncIn, decoded: dict = Depends(verified_token), db: Session = Depends(get_db)):
+    uid = decoded["uid"]
+    email = (decoded.get("email") or "").lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Firebase account has no email")
+    user = db.query(User).filter(User.firebase_uid == uid).first()
+    if user:
+        return user_json(user)
+    user = db.query(User).filter(User.email == email).first()
+    if user:
+        user.firebase_uid = uid
+        db.commit()
+        return user_json(user)
+    user = User(name=data.name, email=email, firebase_uid=uid, role=data.role)
+    db.add(user)
+    db.flush()
+    db.add(ROLE_TABLES[data.role](user_id=user.id))
+    db.commit()
+    return user_json(user)
+
+
+@app.get("/users/me")
+def me(user: User = Depends(current_user)):
+    return user_json(user)
+
+
+@app.get("/learners/me/profile")
+def get_profile(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    learner = get_learner(user, db)
+    acc = db.query(AccessibilityProfile).filter(AccessibilityProfile.learner_id == learner.user_id).first()
     return {
-        "message":
-            "LearnAble FastAPI backend is running successfully"
+        "nickname": learner.nickname,
+        "age": learner.age,
+        "grade": learner.grade,
+        "avatar": learner.avatar_path,
+        "learnerType": learner.learner_type,
+        "accessibilityProfile": acc.profile_type if acc else None,
     }
 
 
-# ============================================================
-# DATABASE TEST
-# ============================================================
+@app.put("/learners/me/profile")
+def put_profile(data: ProfileIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    learner = get_learner(user, db)
+    learner.nickname = data.nickname
+    learner.age = data.age
+    learner.grade = data.grade
+    learner.avatar_path = data.avatar
+    learner.learner_type = data.learnerType
+    if data.accessibilityProfile:
+        acc = db.query(AccessibilityProfile).filter(AccessibilityProfile.learner_id == learner.user_id).first()
+        if acc:
+            acc.profile_type = data.accessibilityProfile
+        else:
+            db.add(AccessibilityProfile(learner_id=learner.user_id, profile_type=data.accessibilityProfile))
+    db.commit()
+    return {"saved": True}
 
-@app.get("/db-test")
-def test_database():
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT current_database(), version()"
-                )
-                database, version = cur.fetchone()
 
-        return {
-            "status": "connected",
-            "database": database,
-            "postgresql_version": version.split(",")[0],
-        }
+@app.get("/learners/me/preferences")
+def get_prefs(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    learner = get_learner(user, db)
+    row = db.get(LearnerPreferences, learner.user_id)
+    if not row:
+        return PrefsIn().model_dump()
+    return {
+        "textSize": row.text_size,
+        "contrast": row.contrast,
+        "narration": row.narration,
+        "captions": row.captions,
+        "signLanguage": row.sign_language,
+        "reducedMotion": row.reduced_motion,
+        "pace": row.pace,
+        "simplified": row.simplified,
+        "focusTimer": row.focus_timer,
+    }
 
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "Database connection failed. "
-                "Check backend configuration."
+
+@app.put("/learners/me/preferences")
+def put_prefs(data: PrefsIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    learner = get_learner(user, db)
+    row = db.get(LearnerPreferences, learner.user_id)
+    if not row:
+        row = LearnerPreferences(learner_id=learner.user_id)
+        db.add(row)
+    row.text_size = data.textSize
+    row.contrast = data.contrast
+    row.narration = data.narration
+    row.captions = data.captions
+    row.sign_language = data.signLanguage
+    row.reduced_motion = data.reducedMotion
+    row.pace = data.pace
+    row.simplified = data.simplified
+    row.focus_timer = data.focusTimer
+    db.commit()
+    return {"saved": True}
+
+
+@app.get("/learners/me/subjects")
+def get_subjects(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    learner = get_learner(user, db)
+    rows = db.query(LearnerSubject).filter(LearnerSubject.learner_id == learner.user_id).all()
+    return {"subjects": [r.subject_id for r in rows]}
+
+
+@app.put("/learners/me/subjects")
+def put_subjects(data: SubjectsIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    learner = get_learner(user, db)
+    ids = {sid[:30] for sid in data.subjects}
+
+    # Sirf wohi subjects jo subjects table mein hain
+    valid = {r[0] for r in db.execute(text("SELECT subject_id FROM subjects"))}
+    unknown = ids - valid
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"Unknown subject: {sorted(unknown)}")
+
+    db.query(LearnerSubject).filter(LearnerSubject.learner_id == learner.user_id).delete()
+    for sid in ids:
+        db.add(LearnerSubject(learner_id=learner.user_id, subject_id=sid))
+        # Quiz ke liye har subject ki Elo rating row (pehli dafa 1200)
+        db.execute(
+            text(
+                "INSERT INTO learner_elo (learner_id, subject_id) "
+                "VALUES (:l, :s) ON CONFLICT DO NOTHING"
             ),
+            {"l": learner.user_id, "s": sid},
         )
+    db.commit()
+    return {"saved": True}
 
 
 # ============================================================
-# LEARNER COUNT
+# QUIZ + ELO (Wasara/Eman ka kaam, ab Firebase login ke saath)
+# Learner ki pehchan token se aati hai, URL se nahi.
 # ============================================================
 
-@app.get("/learners")
-def get_learners():
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT COUNT(*) FROM learners"
-                )
-                count = cur.fetchone()[0]
+ELO_START = 1200
+ELO_K = 32
 
-        return {
-            "total_learners": count
-        }
 
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to retrieve learners",
-        )
+def require_learner(user: User, db: Session) -> Learner:
+    if user.role != "learner":
+        raise HTTPException(status_code=403, detail="Only learners can take quizzes")
+    return get_learner(user, db)
 
 
-# ============================================================
-# LEARNER CREATION MODEL
-# ============================================================
-
-class LearnerCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    age: int = Field(ge=3, le=18)
-    grade: str = Field(min_length=1, max_length=30)
-    avatar: str | None = None
-    password: str = Field(min_length=8, max_length=128)
-
-
-# ============================================================
-# CREATE LEARNER WITH PASSWORD
-# ============================================================
-
-@app.post("/learners", status_code=201)
-def create_learner(learner: LearnerCreate):
-    normalized_name = learner.name.strip()
-
-    if not normalized_name:
-        raise HTTPException(
-            status_code=422,
-            detail="Learner name cannot be empty",
-        )
-
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-
-                # Prevent concurrent registrations from creating
-                # identical name/password credentials.
-                cur.execute(
-                    "SELECT pg_advisory_xact_lock(%s)",
-                    (20261118,),
-                )
-
-                matches = find_matching_learners(
-                    cur,
-                    normalized_name,
-                    learner.password,
-                )
-
-                if matches:
-                    raise HTTPException(
-                        status_code=409,
-                        detail=(
-                            "A learner with this name and "
-                            "password already exists. "
-                            "Please choose another password."
-                        ),
-                    )
-
-                hashed_password = hash_learner_password(
-                    learner.password
-                )
-
-                cur.execute(
-                    """
-                    INSERT INTO learners
-                        (name, age, grade, avatar, password_hash)
-                    VALUES (%s, %s, %s, %s, %s)
-                    RETURNING learner_id
-                    """,
-                    (
-                        normalized_name,
-                        learner.age,
-                        learner.grade,
-                        learner.avatar,
-                        hashed_password,
-                    ),
-                )
-
-                learner_id = cur.fetchone()[0]
-
-        return {
-            "message": "Learner created successfully",
-            "learner_id": str(learner_id),
-        }
-
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to create learner",
-        )
-
-
-# ============================================================
-# SUBJECT ENROLLMENT MODEL
-# ============================================================
-
-class SubjectEnrollment(BaseModel):
-    subject_names: list[str]
-
-
-# ============================================================
-# SAVE LEARNER SUBJECTS
-# ============================================================
-
-@app.post("/learners/{learner_id}/subjects")
-def save_learner_subjects(
-    learner_id: UUID,
-    enrollment: SubjectEnrollment,
-):
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-
-                cur.execute(
-                    """
-                    SELECT 1
-                    FROM learners
-                    WHERE learner_id = %s
-                    """,
-                    (learner_id,),
-                )
-
-                if cur.fetchone() is None:
-                    raise HTTPException(
-                        status_code=404,
-                        detail="Learner not found",
-                    )
-
-                cur.execute(
-                    """
-                    SELECT subject_id, subject_name
-                    FROM subjects
-                    """
-                )
-
-                available = {
-                    name: subject_id
-                    for subject_id, name in cur.fetchall()
-                }
-
-                names = set(enrollment.subject_names)
-
-                if not names.issubset(available.keys()):
-                    raise HTTPException(
-                        status_code=400,
-                        detail="Invalid subject selected",
-                    )
-
-                cur.execute(
-                    """
-                    DELETE FROM learner_subjects
-                    WHERE learner_id = %s
-                    """,
-                    (learner_id,),
-                )
-
-                for name in names:
-                    cur.execute(
-                        """
-                        INSERT INTO learner_subjects
-                            (learner_id, subject_id)
-                        VALUES (%s, %s) ON CONFLICT (learner_id, subject_id)
-                        DO NOTHING
-                        """,
-                        (
-                            learner_id,
-                            available[name],
-                        ),
-                    )
-
-        return {
-            "message": "Subjects saved successfully",
-            "selected_subjects": sorted(names),
-        }
-
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to save subjects",
-        )
-
-#Quiz Answer ---
-
-class QuizAnswer(BaseModel):
-    learner_id: UUID
-    question_id: UUID
-    selected_answer: str = Field(min_length=1)
-    response_time_seconds: int = Field(ge=0)
-
-# ============================================================
-# NAME + PASSWORD LOGIN MODEL
-# ============================================================
-
-class LearnerLogin(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    password: str = Field(min_length=1)
-
-
-# ============================================================
-# LOGIN USING NAME AND PASSWORD
-# ============================================================
-
-@app.post("/learners/login")
-def login_learner(
-    credentials: LearnerLogin,
-    request: Request,
-):
-    client_key = (
-        request.client.host
-        if request.client is not None
-        else "unknown"
-    )
-
-    check_login_limit(client_key)
-
-    normalized_name = credentials.name.strip()
-
-    if not normalized_name:
-        record_failed_login(client_key)
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid name or password",
-        )
-
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                matches = find_matching_learners(
-                    cur,
-                    normalized_name,
-                    credentials.password,
-                )
-
-        if len(matches) == 0:
-            record_failed_login(client_key)
-
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid name or password",
-            )
-
-        if len(matches) > 1:
-            record_failed_login(client_key)
-
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "Multiple learner profiles have "
-                    "identical login credentials. "
-                    "Please contact the administrator."
-                ),
-            )
-
-        learner_id = matches[0]
-
-        clear_login_attempts(client_key)
-
-        return {
-            "message": "Login successful",
-            "learner_id": str(learner_id),
-        }
-
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to log in",
-        )
-
-
-# ============================================================
-# GET LEARNER PROFILE
-# ============================================================
-
-@app.get("/learners/{learner_id}")
-def get_learner_profile(learner_id: UUID):
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-
-                cur.execute(
-                    """
-                    SELECT
-                        learner_id,
-                        name,
-                        age,
-                        grade,
-                        avatar
-                    FROM learners
-                    WHERE learner_id = %s
-                    """,
-                    (learner_id,),
-                )
-
-                learner = cur.fetchone()
-
-                if learner is None:
-                    raise HTTPException(
-                        status_code=404,
-                        detail="Learner not found",
-                    )
-
-                cur.execute(
-                    """
-                    SELECT s.subject_name
-                    FROM learner_subjects ls
-                    JOIN subjects s
-                        ON ls.subject_id = s.subject_id
-                    WHERE ls.learner_id = %s
-                    ORDER BY s.subject_name
-                    """,
-                    (learner_id,),
-                )
-
-                subjects = [
-                    row[0]
-                    for row in cur.fetchall()
-                ]
-
-        return {
-            "learner_id": str(learner[0]),
-            "name": learner[1],
-            "age": learner[2],
-            "grade": learner[3],
-            "avatar": learner[4],
-            "selected_subjects": subjects,
-        }
-
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to retrieve learner profile",
-        )
-
-#Emaan ->
-# ============================================================
-# FETCH QUIZ QUESTIONS
-# ============================================================
-
-
-@app.get("/quiz/questions/{learner_id}")
+@app.get("/quiz/questions")
 def get_quiz_questions(
-    learner_id: UUID,
-    subject_name: str
+    subject_name: str,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
 ):
+    learner = require_learner(user, db)
     try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
+        subject = db.execute(
+            text("SELECT subject_id FROM subjects WHERE lower(subject_name) = lower(:n)"),
+            {"n": subject_name.strip()},
+        ).first()
+        if subject is None:
+            raise HTTPException(status_code=404, detail="Subject not found")
+        subject_id = subject[0]
 
-                # Get learner's grade
-                cur.execute(
-                    """
-                    SELECT grade
-                    FROM learners
-                    WHERE learner_id = %s
-                    """,
-                    (learner_id,)
-                )
+        enrolled = db.execute(
+            text("SELECT 1 FROM learner_subjects WHERE learner_id = :l AND subject_id = :s"),
+            {"l": learner.user_id, "s": subject_id},
+        ).first()
+        if enrolled is None:
+            raise HTTPException(status_code=403, detail="Learner is not enrolled in this subject")
 
-                learner = cur.fetchone()
+        db.execute(
+            text(
+                "INSERT INTO learner_elo (learner_id, subject_id) "
+                "VALUES (:l, :s) ON CONFLICT DO NOTHING"
+            ),
+            {"l": learner.user_id, "s": subject_id},
+        )
+        db.commit()
 
-                if learner is None:
-                    raise HTTPException(
-                        status_code=404,
-                        detail="Learner not found"
-                    )
-
-                grade = learner[0]
-
-                # Verify subject enrollment and get learner Elo
-                cur.execute(
-                    """
-                    SELECT le.rating
-                    FROM learner_subjects ls
-                    JOIN subjects s
-                        ON ls.subject_id = s.subject_id
-                    JOIN learner_elo le
-                        ON le.learner_id = ls.learner_id
-                        AND le.subject_id = ls.subject_id
-                    WHERE ls.learner_id = %s
-                      AND s.subject_name = %s
-                    """,
-                    (learner_id, subject_name)
-                )
-
-                enrollment = cur.fetchone()
-
-                if enrollment is None:
-                    raise HTTPException(
-                        status_code=403,
-                        detail="Learner is not enrolled in this subject or Elo rating is missing"
-                    )
-
-                learner_rating = float(enrollment[0])
-
-                # Fetch questions, prioritizing unanswered
-                # questions closest to learner's Elo rating
-                cur.execute(
-                    """
-                    SELECT
-                        q.question_id,
-                        q.question_text,
-                        q.question_type,
-                        q.options
-                    FROM questions q
-                    JOIN subjects s
-                        ON q.subject_id = s.subject_id
-                    JOIN question_elo qe
-                        ON qe.question_id = q.question_id
-                    WHERE s.subject_name = %s
-                      AND q.grade = %s
-                      AND q.is_active = TRUE
-                    ORDER BY
-                        CASE
-                            WHEN EXISTS (
-                                SELECT 1
-                                FROM quiz_attempts qa
-                                WHERE qa.learner_id = %s
-                                  AND qa.question_id = q.question_id
-                            )
-                            THEN 1
-                            ELSE 0
-                        END ASC,
-                        ABS(qe.rating - %s) ASC,
-                        q.created_at ASC
-                    """,
-                    (
-                        subject_name,
-                        grade,
-                        learner_id,
-                        learner_rating
-                    )
-                )
-
-                rows = cur.fetchall()
-
-        return {
-            "learner_id": str(learner_id),
-            "grade": grade,
-            "subject": subject_name,
-            "learner_elo": learner_rating,
-            "total_questions": len(rows),
-            "questions": [
-                {
-                    "question_id": str(row[0]),
-                    "question_text": row[1],
-                    "question_type": row[2],
-                    "options": row[3]
-                }
-                for row in rows
-            ]
-        }
-
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to retrieve quiz questions"
+        rating = float(
+            db.execute(
+                text("SELECT rating FROM learner_elo WHERE learner_id = :l AND subject_id = :s"),
+                {"l": learner.user_id, "s": subject_id},
+            ).scalar()
         )
 
-#Answer submission
+        grade = learner.grade or ""
+        rows = db.execute(
+            text(
+                """
+                SELECT q.question_id, q.question_text, q.question_type, q.options
+                FROM questions q
+                LEFT JOIN question_elo qe ON qe.question_id = q.question_id
+                WHERE q.subject_id = :s
+                  AND q.grade = :g
+                  AND q.is_active = TRUE
+                ORDER BY
+                    CASE WHEN EXISTS (
+                        SELECT 1 FROM quiz_attempts qa
+                        WHERE qa.learner_id = :l AND qa.question_id = q.question_id
+                    ) THEN 1 ELSE 0 END ASC,
+                    ABS(COALESCE(qe.rating, :start) - :r) ASC,
+                    q.created_at ASC
+                """
+            ),
+            {"s": subject_id, "g": grade, "l": learner.user_id, "r": rating, "start": ELO_START},
+        ).all()
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(status_code=503, detail="Unable to retrieve quiz questions")
 
-# ============================================================
-# SUBMIT ANSWER AND UPDATE ELO
-# ============================================================
+    return {
+        "grade": grade,
+        "subject": subject_name,
+        "learner_elo": rating,
+        "total_questions": len(rows),
+        "questions": [
+            {
+                "question_id": str(r[0]),
+                "question_text": r[1],
+                "question_type": r[2],
+                "options": r[3],
+            }
+            for r in rows
+        ],
+    }
+
 
 @app.post("/quiz/submit")
-def submit_quiz_answer(answer: QuizAnswer):
-
+def submit_quiz_answer(
+    answer: QuizAnswerIn,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    learner = require_learner(user, db)
     try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
+        question = db.execute(
+            text(
+                "SELECT subject_id, correct_answer, explanation "
+                "FROM questions WHERE question_id = :q AND is_active = TRUE"
+            ),
+            {"q": answer.question_id},
+        ).first()
+        if question is None:
+            raise HTTPException(status_code=404, detail="Question not found")
+        subject_id, correct_answer, explanation = question
 
-                # Get question details and lock its Elo row
-                cur.execute(
-                    """
-                    SELECT
-                        q.subject_id,
-                        q.correct_answer,
-                        q.explanation,
-                        qe.rating
-                    FROM questions q
-                    JOIN question_elo qe
-                        ON q.question_id = qe.question_id
-                    WHERE q.question_id = %s
-                    FOR UPDATE OF qe
-                    """,
-                    (answer.question_id,)
-                )
+        enrolled = db.execute(
+            text("SELECT 1 FROM learner_subjects WHERE learner_id = :l AND subject_id = :s"),
+            {"l": learner.user_id, "s": subject_id},
+        ).first()
+        if enrolled is None:
+            raise HTTPException(status_code=403, detail="Learner is not enrolled in this subject")
 
-                question = cur.fetchone()
-
-                if question is None:
-                    raise HTTPException(
-                        status_code=404,
-                        detail="Question not found"
-                    )
-
-                subject_id, correct_answer, explanation, question_elo = question
-
-                # Verify learner is enrolled in the question's subject
-                cur.execute(
-                    """
-                    SELECT rating
-                    FROM learner_elo
-                    WHERE learner_id = %s
-                      AND subject_id = %s
-                    FOR UPDATE
-                    """,
-                    (answer.learner_id, subject_id)
-                )
-
-                learner = cur.fetchone()
-
-                if learner is None:
-                    raise HTTPException(
-                        status_code=403,
-                        detail="Learner is not enrolled in this subject"
-                    )
-
-                learner_elo = float(learner[0])
-                question_elo = float(question_elo)
-
-                # Check answer
-                is_correct = (
-                    answer.selected_answer.strip().casefold()
-                    == correct_answer.strip().casefold()
-                )
-
-                # Calculate Elo expected probability
-                elo_probability = 1 / (
-                    1 + 10 ** (
-                        (question_elo - learner_elo) / 400
-                    )
-                )
-
-                # Elo rating update
-                k_factor = 32
-                actual_score = 1 if is_correct else 0
-
-                new_learner_elo = learner_elo + (
-                    k_factor * (actual_score - elo_probability)
-                )
-
-                new_question_elo = question_elo - (
-                    k_factor * (actual_score - elo_probability)
-                )
-
-                # Record attempt
-                cur.execute(
-                    """
-                    INSERT INTO quiz_attempts (
-                        learner_id,
-                        question_id,
-                        selected_answer,
-                        is_correct,
-                        response_time_seconds,
-                        predicted_probability,
-                        learner_elo_before,
-                        question_elo_before
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (
-                        answer.learner_id,
-                        answer.question_id,
-                        answer.selected_answer,
-                        is_correct,
-                        answer.response_time_seconds,
-                        elo_probability,
-                        learner_elo,
-                        question_elo
-                    )
-                )
-
-                # Update learner rating
-                cur.execute(
-                    """
-                    UPDATE learner_elo
-                    SET rating = %s,
-                        total_attempts = total_attempts + 1,
-                        updated_at = CURRENT_TIMESTAMP
-                    WHERE learner_id = %s
-                      AND subject_id = %s
-                    """,
-                    (
-                        new_learner_elo,
-                        answer.learner_id,
-                        subject_id
-                    )
-                )
-
-                # Update question rating
-                cur.execute(
-                    """
-                    UPDATE question_elo
-                    SET rating = %s,
-                        total_attempts = total_attempts + 1,
-                        updated_at = CURRENT_TIMESTAMP
-                    WHERE question_id = %s
-                    """,
-                    (
-                        new_question_elo,
-                        answer.question_id
-                    )
-                )
-
-        return {
-            "is_correct": is_correct,
-            "correct_answer": correct_answer,
-            "explanation": explanation,
-            "elo_probability": round(elo_probability, 4),
-            "previous_learner_elo": round(learner_elo, 2),
-            "new_learner_elo": round(new_learner_elo, 2),
-            "new_question_elo": round(new_question_elo, 2)
-        }
-
-    except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to submit quiz answer"
+        # Rating rows ensure karo, phir lock karke parho
+        db.execute(
+            text("INSERT INTO question_elo (question_id) VALUES (:q) ON CONFLICT DO NOTHING"),
+            {"q": answer.question_id},
+        )
+        db.execute(
+            text(
+                "INSERT INTO learner_elo (learner_id, subject_id) "
+                "VALUES (:l, :s) ON CONFLICT DO NOTHING"
+            ),
+            {"l": learner.user_id, "s": subject_id},
+        )
+        question_elo = float(
+            db.execute(
+                text("SELECT rating FROM question_elo WHERE question_id = :q FOR UPDATE"),
+                {"q": answer.question_id},
+            ).scalar()
+        )
+        learner_elo = float(
+            db.execute(
+                text(
+                    "SELECT rating FROM learner_elo "
+                    "WHERE learner_id = :l AND subject_id = :s FOR UPDATE"
+                ),
+                {"l": learner.user_id, "s": subject_id},
+            ).scalar()
         )
 
+        is_correct = (
+            answer.selected_answer.strip().casefold()
+            == correct_answer.strip().casefold()
+        )
+
+        expected = 1 / (1 + 10 ** ((question_elo - learner_elo) / 400))
+        actual = 1 if is_correct else 0
+        new_learner_elo = learner_elo + ELO_K * (actual - expected)
+        new_question_elo = question_elo - ELO_K * (actual - expected)
+
+        db.execute(
+            text(
+                """
+                INSERT INTO quiz_attempts (
+                    learner_id, question_id, selected_answer, is_correct,
+                    response_time_seconds, predicted_probability,
+                    learner_elo_before, question_elo_before
+                ) VALUES (:l, :q, :a, :c, :t, :p, :le, :qe)
+                """
+            ),
+            {
+                "l": learner.user_id,
+                "q": answer.question_id,
+                "a": answer.selected_answer,
+                "c": is_correct,
+                "t": answer.response_time_seconds,
+                "p": expected,
+                "le": learner_elo,
+                "qe": question_elo,
+            },
+        )
+        db.execute(
+            text(
+                "UPDATE learner_elo SET rating = :r, total_attempts = total_attempts + 1, "
+                "updated_at = CURRENT_TIMESTAMP WHERE learner_id = :l AND subject_id = :s"
+            ),
+            {"r": new_learner_elo, "l": learner.user_id, "s": subject_id},
+        )
+        db.execute(
+            text(
+                "UPDATE question_elo SET rating = :r, total_attempts = total_attempts + 1, "
+                "updated_at = CURRENT_TIMESTAMP WHERE question_id = :q"
+            ),
+            {"r": new_question_elo, "q": answer.question_id},
+        )
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(status_code=503, detail="Unable to submit quiz answer")
+
+    return {
+        "is_correct": is_correct,
+        "correct_answer": correct_answer,
+        "explanation": explanation,
+        "elo_probability": round(expected, 4),
+        "previous_learner_elo": round(learner_elo, 2),
+        "new_learner_elo": round(new_learner_elo, 2),
+        "new_question_elo": round(new_question_elo, 2),
+    }
