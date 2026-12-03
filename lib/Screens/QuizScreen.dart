@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 //import 'package:flutter/gestures.dart';
 
-import '../Models/learner_profile.dart';
 import '../Services/api_service.dart';
 
 class QuizScreen extends StatefulWidget {
@@ -33,7 +32,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
   final Stopwatch _stopwatch = Stopwatch();
 
-  String? get _learnerId => LearnerProfile.current.learnerId;
+  /// ApiException ho to server ka asli paigham (detail) dikhao.
+  String _errText(Object e) {
+    if (e is ApiException) return e.message;
+    return e.toString().replaceFirst('Exception: ', '');
+  }
 
   @override
   void initState() {
@@ -42,20 +45,9 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _loadQuestions() async {
-    final learnerId = _learnerId;
-
-    if (learnerId == null || learnerId.isEmpty) {
-      setState(() {
-        _isLoading = false;
-        _error = 'Learner ID not found. Please log in again.';
-      });
-      return;
-    }
-
     try {
       final questions = await ApiService.getQuizQuestions(
-        learnerId: learnerId,
-        subjectName: widget.subjectName,
+        widget.subjectName,
       );
 
       if (!mounted) return;
@@ -74,7 +66,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
       setState(() {
         _isLoading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = _errText(e);
       });
     }
   }
@@ -85,10 +77,6 @@ class _QuizScreenState extends State<QuizScreen> {
         _showFeedback) {
       return;
     }
-
-    final learnerId = _learnerId;
-
-    if (learnerId == null) return;
 
     final question = _questions[_currentIndex];
 
@@ -102,7 +90,6 @@ class _QuizScreenState extends State<QuizScreen> {
       final responseTime = _stopwatch.elapsed.inSeconds;
 
       final result = await ApiService.submitQuizAnswer(
-        learnerId: learnerId,
         questionId: question['question_id'],
         selectedAnswer: _selectedAnswer!,
         responseTimeSeconds: responseTime,
@@ -126,9 +113,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(_errText(e)),
         ),
       );
     }
