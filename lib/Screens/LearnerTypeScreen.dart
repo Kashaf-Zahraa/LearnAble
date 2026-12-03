@@ -1,11 +1,13 @@
-
 import 'package:flutter/material.dart';
 
+import '../Models/onboarding_choice.dart';
 import '../Widgets/app_sizes.dart';
+import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
-import 'CreateLearnerProfileScreen.dart';
 import 'AccessibilityProfileScreen.dart';
-import 'LoginLearnerScreen.dart';
+import 'CreateLearnerProfileScreen.dart';
+import 'LoginScreen.dart';
+import 'SignUpScreen.dart';
 
 const String kIndependentLearnerImage =
     'assets/pngs/independent_learner.png';
@@ -18,31 +20,37 @@ class LearnerTypeScreen extends StatelessWidget {
 
   // =============================================================
   // NAVIGATION
+  // Pehle learner ka sign up (ya login), phir purana raasta:
+  //  independent -> profile banao
+  //  supported   -> accessibility -> preferences -> profile
   // =============================================================
 
-  void _continue(
-      BuildContext context,
-      String learnerType,
-      ) {
-    if (learnerType == 'supported') {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const AccessibilityProfileScreen(),
+  WidgetBuilder _nextFor(String learnerType) {
+    return learnerType == 'supported'
+        ? (_) => const AccessibilityProfileScreen()
+        : (_) => const CreateLearnerProfileScreen();
+  }
+
+  void _continue(BuildContext context, String learnerType) {
+    OnboardingChoice.learnerType = learnerType;
+    OnboardingChoice.accessibilityProfile = null;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SignUpScreen(
+          role: 'learner',
+          nextBuilder: _nextFor(learnerType),
         ),
-      );
-    } else if (learnerType == 'existing') {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const LoginLearnerScreen(),
-        ),
-      );
-    } else {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const CreateLearnerProfileScreen(),
-        ),
-      );
-    }
+      ),
+    );
+  }
+
+  void _login(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(role: 'learner'),
+      ),
+    );
   }
 
   @override
@@ -50,10 +58,6 @@ class LearnerTypeScreen extends StatelessWidget {
     return ScreenShell(
       child: Stack(
         children: [
-          // =========================================================
-          // BACKGROUND DECORATION
-          // =========================================================
-
           Positioned(
             left: -35,
             top: Sz.w(350),
@@ -63,24 +67,14 @@ class LearnerTypeScreen extends StatelessWidget {
                 height: Sz.w(100),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFDDF5E7)
-                      .withValues(alpha: 0.45),
+                  color: const Color(0xFFDDF5E7).withValues(alpha: 0.45),
                 ),
               ),
             ),
           ),
-
-          // =========================================================
-          // MAIN CONTENT
-          // =========================================================
-
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // =====================================================
-              // BACK BUTTON
-              // =====================================================
-
               Align(
                 alignment: Alignment.centerLeft,
                 child: Container(
@@ -88,8 +82,7 @@ class LearnerTypeScreen extends StatelessWidget {
                   height: Sz.w(42),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE9EEFF),
-                    borderRadius:
-                    BorderRadius.circular(AppRadius.card),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                   child: IconButton(
                     padding: EdgeInsets.zero,
@@ -98,39 +91,23 @@ class LearnerTypeScreen extends StatelessWidget {
                       color: const Color(0xFF5269D8),
                       size: AppSize.icon,
                     ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
               ),
-
               SizedBox(height: AppSpace.s16),
-
-              // =====================================================
-              // HEADING
-              // =====================================================
-
               Text(
                 'How do you like\nto learn?',
                 textAlign: TextAlign.center,
                 style: AppText.titleLg.c(Fg.ink),
               ),
-
               SizedBox(height: AppSpace.s6),
-
               Text(
                 'Everyone learns differently. Choose what feels right for you.',
                 textAlign: TextAlign.center,
                 style: AppText.body.c(Fg.muted),
               ),
-
               SizedBox(height: AppSpace.s20),
-
-              // =====================================================
-              // OPTION 1: INDEPENDENT LEARNER
-              // =====================================================
-
               _LearnerChoiceCard(
                 imagePath: kIndependentLearnerImage,
                 title: 'I learn independently',
@@ -138,17 +115,9 @@ class LearnerTypeScreen extends StatelessWidget {
                 'I’m comfortable learning without extra support.',
                 backgroundColor: const Color(0xFFE5EFFF),
                 accentColor: const Color(0xFF5269D8),
-                onTap: () {
-                  _continue(context, 'independent');
-                },
+                onTap: () => _continue(context, 'independent'),
               ),
-
               SizedBox(height: AppSpace.s14),
-
-              // =====================================================
-              // OPTION 2: SUPPORTED LEARNER
-              // =====================================================
-
               _LearnerChoiceCard(
                 imagePath: kSupportedLearnerImage,
                 title: 'I need extra learning support',
@@ -156,121 +125,9 @@ class LearnerTypeScreen extends StatelessWidget {
                 'I may need a little extra help with learning, focus, communication, or accessibility.',
                 backgroundColor: const Color(0xFFF2E9FF),
                 accentColor: const Color(0xFF8A5BD6),
-                onTap: () {
-                  _continue(context, 'supported');
-                },
+                onTap: () => _continue(context, 'supported'),
               ),
-
-              SizedBox(height: AppSpace.s14),
-
-              // =====================================================
-              // OPTION 3: LOGIN TO EXISTING PROFILE
-              // =====================================================
-
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    _continue(context, 'existing');
-                  },
-                  borderRadius:
-                  BorderRadius.circular(AppRadius.sheet),
-                  child: Container(
-                    padding: EdgeInsets.all(AppSpace.s14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE1F7F4),
-                      borderRadius:
-                      BorderRadius.circular(AppRadius.sheet),
-                      border: Border.all(
-                        color: const Color(0xFF318B83)
-                            .withValues(alpha: 0.25),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF318B83)
-                              .withValues(alpha: 0.10),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: Sz.w(105),
-                          height: Sz.w(105),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(
-                              alpha: 0.75,
-                            ),
-                            borderRadius:
-                            BorderRadius.circular(
-                              AppRadius.card,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.lock_person_rounded,
-                            size: AppSize.iconXl,
-                            color: const Color(0xFF318B83),
-                          ),
-                        ),
-
-                        SizedBox(width: AppSpace.s14),
-
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Login to Existing Profile',
-                                style: AppText.subheading.c(Fg.ink),
-                              ),
-
-                              SizedBox(height: AppSpace.s6),
-
-                              Text(
-                                'Already have a learner profile? Log in and continue your learning journey.',
-                                style: AppText.bodySm.c(Fg.muted),
-                              ),
-
-                              SizedBox(height: AppSpace.s10),
-
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Login',
-                                    style: AppText.label.c(
-                                      const Color(0xFF318B83),
-                                    ),
-                                  ),
-
-                                  SizedBox(width: AppSpace.s4),
-
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: AppSize.iconXs,
-                                    color: const Color(0xFF318B83),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
               SizedBox(height: AppSpace.s16),
-
-              // =====================================================
-              // BOTTOM MESSAGE
-              // =====================================================
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -279,9 +136,7 @@ class LearnerTypeScreen extends StatelessWidget {
                     size: AppSize.iconXs,
                     color: const Color(0xFFD45B70),
                   ),
-
                   SizedBox(width: AppSpace.s4),
-
                   Flexible(
                     child: Text(
                       'There is no wrong choice. You can change this later.',
@@ -290,6 +145,16 @@ class LearnerTypeScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              SizedBox(height: AppSpace.s10),
+              Center(
+                child: TextButton(
+                  onPressed: () => _login(context),
+                  child: Text(
+                    'I already have an account',
+                    style: AppText.label.c(Fg.blue),
+                  ),
+                ),
               ),
             ],
           ),
@@ -326,14 +191,12 @@ class _LearnerChoiceCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius:
-        BorderRadius.circular(AppRadius.sheet),
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
         child: Container(
           padding: EdgeInsets.all(AppSpace.s14),
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius:
-            BorderRadius.circular(AppRadius.sheet),
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
             border: Border.all(
               color: accentColor.withValues(alpha: 0.15),
               width: 1.5,
@@ -348,28 +211,19 @@ class _LearnerChoiceCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // =====================================================
-              // IMAGE
-              // =====================================================
-
               Container(
                 width: Sz.w(105),
                 height: Sz.w(105),
                 padding: EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
-                  color:
-                  Colors.white.withValues(alpha: 0.75),
-                  borderRadius:
-                  BorderRadius.circular(AppRadius.card),
+                  color: Colors.white.withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 child: Image.asset(
                   imagePath,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    debugPrint(
-                      'LEARNER IMAGE ERROR: $error',
-                    );
-
+                  errorBuilder: (_, error, __) {
+                    debugPrint('LEARNER IMAGE ERROR: $error');
                     return Icon(
                       Icons.school_rounded,
                       size: AppSize.iconXl,
@@ -378,45 +232,20 @@ class _LearnerChoiceCard extends StatelessWidget {
                   },
                 ),
               ),
-
               SizedBox(width: AppSpace.s14),
-
-              // =====================================================
-              // TEXT
-              // =====================================================
-
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style:
-                      AppText.subheading.c(Fg.ink),
-                    ),
-
+                    Text(title, style: AppText.subheading.c(Fg.ink)),
                     SizedBox(height: AppSpace.s6),
-
-                    Text(
-                      description,
-                      style:
-                      AppText.bodySm.c(Fg.muted),
-                    ),
-
+                    Text(description, style: AppText.bodySm.c(Fg.muted)),
                     SizedBox(height: AppSpace.s10),
-
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Choose',
-                          style:
-                          AppText.label.c(accentColor),
-                        ),
-
+                        Text('Choose', style: AppText.label.c(accentColor)),
                         SizedBox(width: AppSpace.s4),
-
                         Icon(
                           Icons.arrow_forward_rounded,
                           size: AppSize.iconXs,
