@@ -1,273 +1,163 @@
-
 import 'dart:convert';
+import 'dart:io' show Platform;
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
-class ApiService {
-  static const String baseUrl = 'http://192.168.1.13:8001';
+class ApiException implements Exception {
+  final int status;
+  final String body;
+  ApiException(this.status, this.body);
 
-  // ============================================================
-  // API ERROR HANDLING
-  // ============================================================
-
-  static String _getErrorMessage(http.Response response) {
+  /// Server ka saaf paigham (detail), warna generic.
+  String get message {
     try {
-      final data = jsonDecode(response.body);
-
-      if (data is Map<String, dynamic>) {
-        final detail = data['detail'];
-
-        if (detail is String) {
-          return detail;
-        }
+      final data = jsonDecode(body);
+      if (data is Map<String, dynamic> && data['detail'] is String) {
+        return data['detail'] as String;
       }
-    } catch (_) {
-      // Use a generic error if the response is not valid JSON.
-    }
-
-    return 'Request failed (${response.statusCode}).';
+    } catch (_) {}
+    return 'Request failed ($status).';
   }
 
-  // ============================================================
-  // CREATE LEARNER USING NAME + PASSWORD
-  // ============================================================
+  @override
+  String toString() => 'ApiException($status): $body';
+}
 
-  static Future<String> createLearner({
-    required String name,
-    required int age,
-    required String grade,
-    required String avatar,
-    required String password,
-  }) async {
-    final normalizedName = name.trim();
-
-    if (normalizedName.isEmpty) {
-      throw Exception('Please enter the learner name.');
-    }
-
-    if (password.length < 8 || password.length > 128) {
-      throw Exception(
-        'Password must contain between 8 and 128 characters.',
-      );
-    }
-
-    final response = await http.post(
-      Uri.parse('$baseUrl/learners'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'name': normalizedName,
-        'age': age,
-        'grade': grade,
-        'avatar': avatar,
-        'password': password,
-      }),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 201) {
-      final data =
-      jsonDecode(response.body) as Map<String, dynamic>;
-
-      return data['learner_id'] as String;
-    }
-
-    if (response.statusCode == 409) {
-      throw Exception(
-        'A learner with this name and password already exists. '
-            'Please choose another password.',
-      );
-    }
-
-    if (response.statusCode == 422) {
-      throw Exception(
-        'Invalid learner details. '
-            'Please check the name, age, grade and password.',
-      );
-    }
-
-    throw Exception(_getErrorMessage(response));
+class ApiService {
+  /// Android emulator se laptop ko 10.0.2.2 kehte hain.
+  /// Real phone par ye laptop ka IP hoga, jaise http://192.168.1.5:8000
+  static String get baseUrl {
+    if (!kIsWeb && Platform.isAndroid) return 'http://10.0.2.2:8000';
+    return 'http://127.0.0.1:8000';
   }
 
-  // ============================================================
-  // LOGIN USING NAME + PASSWORD
-  // ============================================================
+  /// Is Firebase user ko backend mein register kiya ja chuka hai ya nahi
+  static String? _syncedUid;
 
-  static Future<String> loginLearner({
-    required String name,
-    required String password,
-  }) async {
-    final normalizedName = name.trim();
+  /// Sign up/login screen yahan role rakhti hai. Agar sync pehli dafa
+  /// fail ho jaye to dobara try hone par yehi role istemal hoga.
+  static String pendingRole = 'learner';
 
-    if (normalizedName.isEmpty) {
-      throw Exception('Please enter your learner name.');
-    }
-
-    if (password.isEmpty) {
-      throw Exception('Please enter your password.');
-    }
-
-    final response = await http.post(
-      Uri.parse('$baseUrl/learners/login'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'name': normalizedName,
-        'password': password,
-      }),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 200) {
-      final data =
-      jsonDecode(response.body) as Map<String, dynamic>;
-
-      return data['learner_id'] as String;
-    }
-
-    if (response.statusCode == 401) {
-      throw Exception(
-        'Invalid learner name or password. Please try again.',
-      );
-    }
-
-    if (response.statusCode == 409) {
-      throw Exception(
-        'Multiple learner profiles have identical login '
-            'credentials. Please contact the administrator.',
-      );
-    }
-
-    if (response.statusCode == 429) {
-      throw Exception(
-        'Too many login attempts. '
-            'Please try again later.',
-      );
-    }
-
-    if (response.statusCode == 422) {
-      throw Exception(
-        'Please enter a valid learner name and password.',
-      );
-    }
-
-    throw Exception(_getErrorMessage(response));
+  /// Logout par call karein
+  static void reset() {
+    _syncedUid = null;
+    pendingRole = 'learner';
   }
 
-  // ============================================================
-  // SAVE LEARNER SUBJECTS
-  // ============================================================
-
-  static Future<void> saveLearnerSubjects({
-    required String learnerId,
-    required List<String> subjectNames,
-  }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/learners/$learnerId/subjects'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'subject_names': subjectNames,
-      }),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 200) {
-      return;
-    }
-
-    if (response.statusCode == 404) {
-      throw Exception('Learner not found.');
-    }
-
-    if (response.statusCode == 400) {
-      throw Exception('Invalid subject selected.');
-    }
-
-    throw Exception(_getErrorMessage(response));
+  static Future<Map<String, String>> _headers() async {
+    final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    return {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
   }
 
+  static Future<dynamic> _request(
+      String method,
+      String path, [
+        Object? body,
+      ]) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final headers = await _headers();
+    final encoded = body == null ? null : jsonEncode(body);
+    late http.Response res;
+    if (method == 'GET') {
+      res = await http.get(uri, headers: headers);
+    } else if (method == 'PUT') {
+      res = await http.put(uri, headers: headers, body: encoded);
+    } else {
+      res = await http.post(uri, headers: headers, body: encoded);
+    }
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return jsonDecode(res.body);
+    }
+    throw ApiException(res.statusCode, res.body);
+  }
+
+  /// Backend mein user ek dafa register karta hai (khud ba khud hota hai).
+  static Future<void> _ensureSynced() async {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null || _syncedUid == u.uid) return;
+    final dn = u.displayName?.trim() ?? '';
+    final name = dn.isNotEmpty ? dn : (u.email ?? 'Learner').split('@').first;
+    await _request('POST', '/users/sync', {'name': name, 'role': pendingRole});
+    _syncedUid = u.uid;
+  }
+
+  static Future<dynamic> _send(
+      String method,
+      String path, [
+        Object? body,
+      ]) async {
+    await _ensureSynced();
+    return _request(method, path, body);
+  }
+
+  /// Sign up / login ke foran baad call hota hai.
+  /// Server user ka asli role wapas deta hai (existing user ka purana role).
+  /// Jawab: {id, name, email, role}
+  static Future<Map<String, dynamic>> syncUser(
+      String name, {
+        String role = 'learner',
+      }) async {
+    pendingRole = role;
+    final r = await _request('POST', '/users/sync', {'name': name, 'role': role});
+    _syncedUid = FirebaseAuth.instance.currentUser?.uid;
+    return Map<String, dynamic>.from(r);
+  }
+
+  /// Server par is Firebase user ka role. Register nahi ho to ApiException
+  /// (401/403/404). Ye call user ko register NAHI karti.
+  static Future<Map<String, dynamic>> getMe() async =>
+      Map<String, dynamic>.from(await _request('GET', '/users/me'));
+
+  static Future<Map<String, dynamic>> getProfile() async =>
+      Map<String, dynamic>.from(await _send('GET', '/learners/me/profile'));
+
+  static Future<void> saveProfile(Map<String, dynamic> data) =>
+      _send('PUT', '/learners/me/profile', data);
+
+  static Future<Map<String, dynamic>> getPreferences() async =>
+      Map<String, dynamic>.from(await _send('GET', '/learners/me/preferences'));
+
+  static Future<void> savePreferences(Map<String, dynamic> data) =>
+      _send('PUT', '/learners/me/preferences', data);
+
+  static Future<List<String>> getSubjects() async {
+    final r = await _send('GET', '/learners/me/subjects');
+    return List<String>.from(r['subjects'] as List);
+  }
+
+  static Future<void> saveSubjects(List<String> ids) =>
+      _send('PUT', '/learners/me/subjects', {'subjects': ids});
+
   // ============================================================
-  // GET SAVED LEARNER PROFILE AND SUBJECTS
+  // QUIZ (Emaan/Wasara ka hissa, ab Firebase token ke saath)
+  // Learner ki ID server token se pehchanta hai, app se nahi bhejni.
   // ============================================================
 
-  static Future<Map<String, dynamic>> getLearnerProfile(
-      String learnerId,
+  static Future<List<Map<String, dynamic>>> getQuizQuestions(
+      String subjectName,
       ) async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/learners/$learnerId'),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body)
-      as Map<String, dynamic>;
-    }
-
-    if (response.statusCode == 404) {
-      throw Exception('Learner profile not found.');
-    }
-
-    throw Exception(_getErrorMessage(response));
-  }
-// #Emaan ->
-  // ============================================================
-  // GET QUIZ QUESTIONS
-  // ============================================================
-
-  static Future<List<Map<String, dynamic>>> getQuizQuestions({
-    required String learnerId,
-    required String subjectName,
-  }) async {
-    final uri = Uri.parse(
-      '$baseUrl/quiz/questions/$learnerId',
-    ).replace(
-      queryParameters: {'subject_name': subjectName},
+    final r = await _send(
+      'GET',
+      '/quiz/questions?subject_name=${Uri.encodeQueryComponent(subjectName)}',
     );
-
-    final response = await http.get(uri)
-        .timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body)
-      as Map<String, dynamic>;
-
-      return List<Map<String, dynamic>>.from(
-        data['questions'],
-      );
-    }
-
-    throw Exception(_getErrorMessage(response));
+    return List<Map<String, dynamic>>.from(r['questions'] as List);
   }
-
-  // ============================================================
-  // SUBMIT QUIZ ANSWER
-  // ============================================================
 
   static Future<Map<String, dynamic>> submitQuizAnswer({
-    required String learnerId,
     required String questionId,
     required String selectedAnswer,
     required int responseTimeSeconds,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/quiz/submit'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'learner_id': learnerId,
-        'question_id': questionId,
-        'selected_answer': selectedAnswer,
-        'response_time_seconds': responseTimeSeconds,
-      }),
-    ).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body)
-      as Map<String, dynamic>;
-    }
-
-    throw Exception(_getErrorMessage(response));
+    final r = await _send('POST', '/quiz/submit', {
+      'question_id': questionId,
+      'selected_answer': selectedAnswer,
+      'response_time_seconds': responseTimeSeconds,
+    });
+    return Map<String, dynamic>.from(r);
   }
-
 }
