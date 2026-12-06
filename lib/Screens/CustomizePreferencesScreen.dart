@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../Models/learner_preferences.dart';
+import '../Services/api_service.dart';
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
@@ -21,6 +22,29 @@ class _CustomizePreferencesScreenState
     extends State<CustomizePreferencesScreen> {
   late LearnerPreferences _p =
   LearnerPreferences.forProfile(widget.profile);
+
+  bool _saving = false;
+
+  // Settings server par save karke Preview screen kholna
+  Future<void> _openPreview() async {
+    if (_saving) return;
+    _saving = true;
+
+    try {
+      await ApiService.savePreferences(_p.toMap());
+    } catch (e) {
+      debugPrint('Save preferences failed: $e');
+    }
+
+    _saving = false;
+    if (!mounted) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PreviewSettingsScreen(preferences: _p),
+      ),
+    );
+  }
 
   // ============================================================
   // BOTTOM SHEET PICKER
@@ -201,12 +225,7 @@ class _CustomizePreferencesScreenState
                 child: PrimaryButton(
                   label: 'Preview my settings',
                   icon: Icons.visibility_outlined,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          PreviewSettingsScreen(preferences: _p),
-                    ),
-                  ),
+                  onPressed: _openPreview,
                 ),
               ),
               SizedBox(height: AppSpace.s12),

@@ -1,4 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+
+import 'api_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -14,8 +17,13 @@ class AuthService {
       email: email.trim(),
       password: password,
     );
-    await cred.user?.updateDisplayName(name.trim());
-    await cred.user?.reload();
+
+    try {
+      await cred.user?.updateDisplayName(name.trim());
+      await cred.user?.reload();
+    } catch (e) {
+      debugPrint('SIGNUP: displayName update failed: $e');
+    }
     return _auth.currentUser;
   }
 
@@ -30,7 +38,10 @@ class AuthService {
   Future<void> resetPassword(String email) =>
       _auth.sendPasswordResetEmail(email: email.trim());
 
-  Future<void> logout() => _auth.signOut();
+  Future<void> logout() async {
+    ApiService.reset(); // NEW
+    await _auth.signOut();
+  }
 
   /// Firebase error code -> user friendly message
   static String errorMessage(FirebaseAuthException e) {
@@ -52,7 +63,7 @@ class AuthService {
       case 'network-request-failed':
         return 'Internet connection check karein.';
       default:
-        return e.message ?? 'Kuch ghalat ho gaya. Dobara try karein.';
+        return '${e.message ?? 'Kuch ghalat ho gaya.'} (${e.code})';
     }
   }
 }

@@ -6,7 +6,8 @@ import '../Widgets/screen_shell.dart';
 
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
-import '../Services/learner_storage.dart';
+import '../Models/learner_preferences.dart';
+import '../Services/auth_service.dart';
 import 'LearnerSettingsScreen.dart';
 import 'ChildHomeTab.dart';
 import 'SubjectLibraryTab.dart';
@@ -73,7 +74,7 @@ class _MainShellState extends State<MainShell> {
     });
 
     try {
-      await LearnerStorage.clearLearnerId();
+      await AuthService().logout(); // Firebase sign out + sync cache saaf
 
       if (!mounted) return;
 
@@ -84,7 +85,8 @@ class _MainShellState extends State<MainShell> {
         avatarPath: 'assets/pngs/avatars/avatar_1.png',
       );
 
-      SubjectCatalog.selected.clear();
+      SubjectCatalog.selected = {};
+      LearnerPreferences.current = const LearnerPreferences();
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(

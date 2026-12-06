@@ -1,14 +1,26 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../Services/api_service.dart';
 import '../Services/auth_service.dart';
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
 import 'HomeScreen.dart';
+import 'LoginScreen.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  /// 'learner', 'parent' ya 'teacher'
+  final String role;
+
+  /// Sign up ke baad kaun si screen khule. null ho to grown-up HomeScreen.
+  final WidgetBuilder? nextBuilder;
+
+  const SignUpScreen({
+    super.key,
+    this.role = 'parent',
+    this.nextBuilder,
+  });
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -22,6 +34,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _confirm = TextEditingController();
   final _auth = AuthService();
   bool _loading = false;
+
+  bool get _isLearner => widget.role == 'learner';
 
   @override
   void dispose() {
@@ -41,26 +55,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
         email: _email.text,
         password: _password.text,
       );
+
+      // Backend ko role batao. Fail ho to account ban chuka hai,
+      // is liye sign up ko fail nahi samajhna.
+      try {
+        await ApiService.syncUser(_name.text.trim(), role: widget.role);
+      } catch (e) {
+        debugPrint('SIGNUP: backend sync failed: $e');
+        ApiService.pendingRole = widget.role;
+        _showError('Account ban gaya, lekin server se rabta nahi hua.');
+      }
+
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-            (route) => false,
-      );
-    //} on FirebaseAuthException catch (e) {
-      //_showError(AuthService.errorMessage(e));
-    //} catch (_) {
-     // _showError('Kuch ghalat ho gaya. Dobara try karein.');
+      final next = widget.nextBuilder;
+      if (next != null) {
+        Navigator.of(context)
+            .pushReplacement(MaterialPageRoute(builder: next));
+      } else {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+              (route) => false,
+        );
+      }
     } on FirebaseAuthException catch (e) {
-      debugPrint('FIREBASE AUTH ERROR');
-      debugPrint('Code: ${e.code}');
-      debugPrint('Message: ${e.message}');
-
-      _showError('${e.code}: ${AuthService.errorMessage(e)}');
-    } catch (e, stackTrace) {
-      debugPrint('GENERAL SIGNUP ERROR: $e');
-      debugPrint('$stackTrace');
-
-      _showError('Error: $e');
+      debugPrint('SIGNUP ERROR: code=${e.code} message=${e.message}');
+      _showError(AuthService.errorMessage(e));
+    } catch (e) {
+      debugPrint('SIGNUP ERROR (other): $e');
+      _showError('Kuch ghalat ho gaya: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -80,13 +102,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const AppHeader(
-              title: 'Create grown-up\naccount',
-              subtitle: 'Ye account aap ke learner ke liye safe space banayega.',
+            AppHeader(
+              title: _isLearner
+                  ? 'Create your\naccount'
+                  : 'Create grown-up\naccount',
+              subtitle: _isLearner
+                  ? 'Sign up to save your learning adventure.'
+                  : 'Ye account aap ke learner ke liye safe space banayega.',
             ),
             SizedBox(height: AppSpace.s24),
             AppTextField(
-              label: 'Full name',
+              label: _isLearner ? 'Your name' : 'Full name',
               controller: _name,
               icon: Icons.person_outline,
               validator: (v) =>
@@ -127,6 +153,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
             SizedBox(height: AppSpace.s24),
             PrimaryButton(
                 label: 'Sign up', loading: _loading, onPressed: _submit),
+            SizedBox(height: AppSpace.s8),
+            Center(
+              child: TextButton(
+                onPressed: _loading
+                    ? null
+                    : () => Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (_) => LoginScreen(
+                      role: widget.role,
+                      nextBuilder: widget.nextBuilder,
+                    ),
+                  ),
+                ),
+                child: Text('I already have an account',
+                    style: AppText.label.c(Fg.blue)),
+              ),
+            ),
           ],
         ),
       ),

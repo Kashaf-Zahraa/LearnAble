@@ -11,7 +11,9 @@ import 'WelcomeScreen.dart';
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
 import '../Services/api_service.dart';
-import '../Services/learner_storage.dart';
+import '../Models/learner_preferences.dart';
+import '../Services/auth_service.dart';
+import 'CreateLearnerProfileScreen.dart';
 import 'MainShell.dart';
 
 const String kSplashImage = 'assets/pngs/splash_lumi.png';
@@ -82,66 +84,65 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
-  Future<void> _goNext() async {
-    // Keep the existing splash animation duration.
-    await Future.delayed(const Duration(milliseconds: 3200));
-
-    if (!mounted) return;
-
+  /// App kholte hi: kaun si screen? (Firebase session + server ka role)
+  Future<Widget> _resolveNext() async {
     final user = FirebaseAuth.instance.currentUser;
-
-    Widget nextScreen = user != null
-        ? const HomeScreen()
-        : const WelcomeScreen();
+    if (user == null) return const WelcomeScreen();
 
     try {
-      // Step 1: Read saved learner ID from local storage.
-      final learnerId = await LearnerStorage.getLearnerId();
+      final me = await ApiService.getMe();
+      final role = me['role'] as String? ?? '';
 
-      debugPrint('SAVED LEARNER ID: $learnerId');
-      debugPrint('FIREBASE USER: ${user?.uid}');
+      // Parent / teacher: grown-up home
+      if (role != 'learner') return const HomeScreen();
 
-      // Step 2: Restore saved learner without requiring Firebase login.
-      if (learnerId != null) {
-        // Step 3: Fetch learner profile from PostgreSQL via FastAPI.
-        final data = await ApiService.getLearnerProfile(learnerId);
+      // Learner: saved profile server se wapas lao
+      final p = await ApiService.getProfile();
+      final nick = (p['nickname'] as String?)?.trim() ?? '';
+      if (nick.isEmpty) return const CreateLearnerProfileScreen();
 
-        // Step 4: Retrieve saved subject names.
-        final savedNames =
-        (data['selected_subjects'] as List<dynamic>)
-            .cast<String>()
-            .toSet();
+      LearnerProfile.current = LearnerProfile(
+        nickname: nick,
+        age: (p['age'] as int?) ?? 9,
+        grade: (p['grade'] as String?) ?? 'Grade 4',
+        avatarPath:
+        (p['avatar'] as String?) ?? 'assets/pngs/avatars/avatar_1.png',
+      );
 
-        // Step 5: Convert subject names to Flutter subject IDs.
-        final selectedIds = SubjectCatalog.all
-            .where((subject) => savedNames.contains(subject.name))
-            .map((subject) => subject.id)
-            .toSet();
-
-        // Step 6: Restore learner information.
-        LearnerProfile.current = LearnerProfile(
-          learnerId: data['learner_id'] as String,
-          nickname: data['name'] as String,
-          age: data['age'] as int,
-          grade: data['grade'] as String,
-          avatarPath: data['avatar'] as String? ?? '',
-        );
-
-        // Step 7: Restore selected subjects.
-        SubjectCatalog.selected = selectedIds;
-
-        debugPrint(
-          'LEARNER RESTORED: ${LearnerProfile.current.nickname}',
-        );
-        debugPrint('RESTORED SUBJECTS: $selectedIds');
-
-        // Step 8: Open the learner dashboard.
-        nextScreen = const MainShell();
+      try {
+        SubjectCatalog.selected = (await ApiService.getSubjects()).toSet();
+      } catch (e) {
+        debugPrint('SPLASH: subjects load failed: $e');
       }
+
+      try {
+        LearnerPreferences.current =
+            LearnerPreferences.fromMap(await ApiService.getPreferences());
+      } catch (e) {
+        debugPrint('SPLASH: preferences load failed: $e');
+      }
+
+      return const MainShell();
+    } on ApiException catch (e) {
+      debugPrint('SPLASH: server said ${e.status}: ${e.body}');
+      // Firebase user hai lekin is server ke database mein registered nahi
+      if (e.status == 401 || e.status == 403 || e.status == 404) {
+        await AuthService().logout();
+      }
+      return const WelcomeScreen();
     } catch (e) {
-      // Keep the saved learner ID if the backend is unavailable.
-      debugPrint('Unable to restore learner: $e');
+      // Server band ya internet nahi
+      debugPrint('SPLASH: could not reach server: $e');
+      return const WelcomeScreen();
     }
+  }
+
+  Future<void> _goNext() async {
+    // Splash animation ka waqt
+    final minWait = Future.delayed(const Duration(milliseconds: 3200));
+    final nextFuture = _resolveNext();
+    await minWait;
+    final nextScreen = await nextFuture;
 
     if (!mounted) return;
 

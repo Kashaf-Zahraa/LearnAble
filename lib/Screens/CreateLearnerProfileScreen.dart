@@ -1,12 +1,13 @@
-
 import 'package:flutter/material.dart';
 
 import '../Models/learner_profile.dart';
-import '../Services/api_service.dart';
+import '../Models/onboarding_choice.dart';
+import '../Services/api_service.dart'; // NEW
+import 'ChooseSubjectsScreen.dart';
+
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
-import 'ChooseSubjectsScreen.dart';
 
 const String kCreateProfileChildImage =
     'assets/pngs/create_profile_child.png';
@@ -21,6 +22,10 @@ class CreateLearnerProfileScreen extends StatefulWidget {
 
 class _CreateLearnerProfileScreenState
     extends State<CreateLearnerProfileScreen> {
+  // ============================================================
+  // AVATARS
+  // ============================================================
+
   static const List<String> _avatars = [
     'assets/pngs/avatars/avatar_1.png',
     'assets/pngs/avatars/avatar_2.png',
@@ -28,6 +33,10 @@ class _CreateLearnerProfileScreenState
     'assets/pngs/avatars/avatar_4.png',
     'assets/pngs/avatars/avatar_5.png',
   ];
+
+  // ============================================================
+  // GRADES
+  // ============================================================
 
   static const List<String> _grades = [
     'Kindergarten',
@@ -41,37 +50,26 @@ class _CreateLearnerProfileScreenState
     'Grade 8',
   ];
 
+  // ============================================================
+  // PROFILE DATA
+  // ============================================================
+
   int _selectedAvatar = 0;
+
   String _nickname = 'Maya';
   int _age = 9;
   String _grade = 'Grade 4';
 
-  final TextEditingController _nicknameController =
-  TextEditingController();
-
-  final TextEditingController _passwordController =
-  TextEditingController();
-
-  final TextEditingController _confirmPasswordController =
-  TextEditingController();
-
-  bool _showPassword = false;
-  bool _isCreating = false;
-
-  @override
-  void dispose() {
-    _nicknameController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
+  bool _saving = false; // NEW
 
   // ============================================================
   // EDIT NICKNAME
   // ============================================================
 
   Future<void> _editNickname() async {
-    _nicknameController.text = _nickname;
+    final controller = TextEditingController(
+      text: _nickname,
+    );
 
     final result = await showDialog<String>(
       context: context,
@@ -83,12 +81,22 @@ class _CreateLearnerProfileScreenState
               AppRadius.dialog,
             ),
           ),
+
+          // ------------------------------------------------------
+          // TITLE
+          // ------------------------------------------------------
+
           title: Text(
             'What should we call you?',
             style: AppText.heading.c(Fg.ink),
           ),
+
+          // ------------------------------------------------------
+          // TEXT FIELD
+          // ------------------------------------------------------
+
           content: TextField(
-            controller: _nicknameController,
+            controller: controller,
             autofocus: true,
             maxLength: 16,
             textCapitalization: TextCapitalization.words,
@@ -123,6 +131,7 @@ class _CreateLearnerProfileScreenState
                 ),
               ),
             ),
+
             onSubmitted: (value) {
               final nickname = value.trim();
 
@@ -131,6 +140,11 @@ class _CreateLearnerProfileScreenState
               }
             },
           ),
+
+          // ------------------------------------------------------
+          // BUTTONS
+          // ------------------------------------------------------
+
           actions: [
             TextButton(
               onPressed: () {
@@ -143,11 +157,16 @@ class _CreateLearnerProfileScreenState
             ),
             TextButton(
               onPressed: () {
-                final nickname = _nicknameController.text.trim();
+                final nickname =
+                controller.text.trim();
 
-                if (nickname.isNotEmpty) {
-                  Navigator.of(dialogContext).pop(nickname);
+                if (nickname.isEmpty) {
+                  return;
                 }
+
+                Navigator.of(dialogContext).pop(
+                  nickname,
+                );
               },
               child: Text(
                 'Save',
@@ -159,6 +178,9 @@ class _CreateLearnerProfileScreenState
       },
     );
 
+    // IMPORTANT:
+    // Do NOT call controller.dispose() here.
+
     if (!mounted) return;
 
     if (result != null && result.isNotEmpty) {
@@ -169,7 +191,7 @@ class _CreateLearnerProfileScreenState
   }
 
   // ============================================================
-  // GENERIC PICKER
+  // GENERIC BOTTOM SHEET PICKER
   // ============================================================
 
   Future<T?> _pick<T>({
@@ -184,7 +206,9 @@ class _CreateLearnerProfileScreenState
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.sheet),
+          top: Radius.circular(
+            AppRadius.sheet,
+          ),
         ),
       ),
       builder: (sheetContext) {
@@ -198,14 +222,17 @@ class _CreateLearnerProfileScreenState
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
                   style: AppText.heading.c(Fg.ink),
                 ),
 
-                SizedBox(height: AppSpace.s14),
+                SizedBox(
+                  height: AppSpace.s14,
+                ),
 
                 Wrap(
                   spacing: AppSpace.s10,
@@ -213,39 +240,53 @@ class _CreateLearnerProfileScreenState
                   children: [
                     for (final option in options)
                       InkWell(
-                        borderRadius: BorderRadius.circular(
+                        borderRadius:
+                        BorderRadius.circular(
                           AppRadius.md,
                         ),
                         onTap: () {
-                          Navigator.of(sheetContext).pop(option);
+                          Navigator.of(
+                            sheetContext,
+                          ).pop(option);
                         },
                         child: Container(
                           constraints: BoxConstraints(
                             minHeight: Sz.w(48),
                           ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpace.s16,
-                            vertical: AppSpace.s12,
+                          padding:
+                          EdgeInsets.symmetric(
+                            horizontal:
+                            AppSpace.s16,
+                            vertical:
+                            AppSpace.s12,
                           ),
-                          decoration: BoxDecoration(
-                            color: option == selected
+                          decoration:
+                          BoxDecoration(
+                            color:
+                            option == selected
                                 ? Fg.tint
                                 : Fg.chipBg,
-                            borderRadius: BorderRadius.circular(
+                            borderRadius:
+                            BorderRadius.circular(
                               AppRadius.md,
                             ),
                             border: Border.all(
-                              color: option == selected
+                              color:
+                              option == selected
                                   ? Fg.btn
                                   : Fg.border,
-                              width: option == selected ? 2 : 1,
+                              width:
+                              option == selected
+                                  ? 2
+                                  : 1,
                             ),
                           ),
                           child: Text(
                             labelOf(option),
                             style: AppText.body
                                 .copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight:
+                              FontWeight.w700,
                             )
                                 .c(Fg.ink),
                           ),
@@ -262,13 +303,16 @@ class _CreateLearnerProfileScreenState
   }
 
   // ============================================================
-  // AGE AND GRADE
+  // PICK AGE
   // ============================================================
 
   Future<void> _pickAge() async {
     final value = await _pick<int>(
       title: 'How old are you?',
-      options: List.generate(10, (index) => index + 5),
+      options: List.generate(
+        10,
+            (index) => index + 5,
+      ),
       selected: _age,
       labelOf: (age) => '$age years',
     );
@@ -281,6 +325,10 @@ class _CreateLearnerProfileScreenState
       });
     }
   }
+
+  // ============================================================
+  // PICK GRADE
+  // ============================================================
 
   Future<void> _pickGrade() async {
     final value = await _pick<String>(
@@ -300,93 +348,47 @@ class _CreateLearnerProfileScreenState
   }
 
   // ============================================================
-  // ERROR MESSAGE
-  // ============================================================
-
-  void _showError(String message) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  // ============================================================
-  // CREATE LEARNER PROFILE
+  // BUILD PROFILE  (CHANGED: ab async hai, server par save hota hai)
   // ============================================================
 
   Future<void> _buildProfile() async {
-    if (_isCreating) return;
+    if (_saving) return;
+    _saving = true;
 
-    final password = _passwordController.text;
-    final confirmPassword = _confirmPasswordController.text;
+    LearnerProfile.current = LearnerProfile(
+      nickname: _nickname,
+      age: _age,
+      grade: _grade,
+      avatarPath: _avatars[_selectedAvatar],
+    );
 
-    if (_nickname.trim().isEmpty) {
-      _showError('Please enter your learner name.');
-      return;
-    }
+    debugPrint('Profile: ${LearnerProfile.current.toMap()}');
 
-    if (password.length < 8 || password.length > 128) {
-      _showError(
-        'Password must contain between 8 and 128 characters.',
-      );
-      return;
-    }
-
-    if (password != confirmPassword) {
-      _showError(
-        'Passwords do not match. Please try again.',
-      );
-      return;
-    }
-
-    setState(() {
-      _isCreating = true;
-    });
-
+    // NEW: PostgreSQL mein save
     try {
-      final learnerId = await ApiService.createLearner(
-        name: _nickname.trim(),
-        age: _age,
-        grade: _grade,
-        avatar: _avatars[_selectedAvatar],
-        password: password,
-      );
-
-      if (!mounted) return;
-
-      LearnerProfile.current = LearnerProfile(
-        learnerId: learnerId,
-        nickname: _nickname.trim(),
-        age: _age,
-        grade: _grade,
-        avatarPath: _avatars[_selectedAvatar],
-      );
-
-      debugPrint('Learner saved with ID: $learnerId');
-
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const ChooseSubjectsScreen(),
-        ),
-      );
+      await ApiService.saveProfile({
+        'nickname': _nickname,
+        'age': _age,
+        'grade': _grade,
+        'avatar': _avatars[_selectedAvatar],
+        'learnerType': OnboardingChoice.learnerType,
+        'accessibilityProfile': OnboardingChoice.accessibilityProfile,
+      });
     } catch (e) {
-      if (!mounted) return;
-
-      _showError(
-        'Failed to save learner profile: $e',
-      );
-    } finally {
+      debugPrint('Save profile failed: $e');
       if (mounted) {
-        setState(() {
-          _isCreating = false;
-        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save profile to server.')),
+        );
       }
     }
+
+    _saving = false;
+    if (!mounted) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ChooseSubjectsScreen()),
+    );
   }
 
   // ============================================================
@@ -397,75 +399,129 @@ class _CreateLearnerProfileScreenState
   Widget build(BuildContext context) {
     return ScreenShell(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment:
+        CrossAxisAlignment.stretch,
         children: [
+          // ------------------------------------------------------
+          // HEADER
+          // ------------------------------------------------------
+
           const AppHeader(
-            title: 'Create your\nlearner profile',
+            title:
+            'Create your\nlearner profile',
             subtitle:
             'Make LearnAble feel like your own learning adventure.',
           ),
 
-          SizedBox(height: AppSpace.s12),
+          SizedBox(
+            height: AppSpace.s12,
+          ),
+
+          // ------------------------------------------------------
+          // HERO
+          // ------------------------------------------------------
 
           _heroCard(),
 
-          SizedBox(height: AppSpace.s12),
+          SizedBox(
+            height: AppSpace.s12,
+          ),
+
+          // ------------------------------------------------------
+          // AVATARS
+          // ------------------------------------------------------
 
           _avatarCard(),
 
-          SizedBox(height: AppSpace.s12),
+          SizedBox(
+            height: AppSpace.s12,
+          ),
+
+          // ------------------------------------------------------
+          // NICKNAME
+          // ------------------------------------------------------
 
           _nicknameCard(),
 
-          SizedBox(height: AppSpace.s12),
+          SizedBox(
+            height: AppSpace.s12,
+          ),
+
+          // ------------------------------------------------------
+          // AGE + GRADE
+          // ------------------------------------------------------
 
           Row(
             children: [
               Expanded(
                 child: _choiceCard(
-                  icon: Icons.cake_outlined,
+                  icon:
+                  Icons.cake_outlined,
                   label: 'Age',
                   value: '$_age years',
-                  background: const Color(0xFFFFF1D6),
-                  iconColor: const Color(0xFFE19A35),
+                  background:
+                  const Color(
+                    0xFFFFF1D6,
+                  ),
+                  iconColor:
+                  const Color(
+                    0xFFE19A35,
+                  ),
                   onTap: _pickAge,
                 ),
               ),
 
-              SizedBox(width: AppSpace.s10),
+              SizedBox(
+                width: AppSpace.s10,
+              ),
 
               Expanded(
                 child: _choiceCard(
-                  icon: Icons.school_outlined,
+                  icon:
+                  Icons.school_outlined,
                   label: 'Grade',
                   value: _grade,
-                  background: const Color(0xFFE5EFFF),
-                  iconColor: const Color(0xFF5269D8),
+                  background:
+                  const Color(
+                    0xFFE5EFFF,
+                  ),
+                  iconColor:
+                  const Color(
+                    0xFF5269D8,
+                  ),
                   onTap: _pickGrade,
                 ),
               ),
             ],
           ),
 
-          SizedBox(height: AppSpace.s12),
-
-          // PASSWORD SETUP
-          _passwordCard(),
-
-          SizedBox(height: AppSpace.s16),
-
-          PrimaryButton(
-            label: _isCreating
-                ? 'Creating your profile...'
-                : "Build $_nickname's learning space",
-            icon: Icons.auto_awesome_rounded,
-            onPressed: _isCreating ? null : _buildProfile,
+          SizedBox(
+            height: AppSpace.s16,
           ),
 
-          SizedBox(height: AppSpace.s12),
+          // ------------------------------------------------------
+          // BUILD BUTTON
+          // ------------------------------------------------------
+
+          PrimaryButton(
+            label:
+            "Build $_nickname's learning space",
+            icon:
+            Icons.auto_awesome_rounded,
+            onPressed: _buildProfile,
+          ),
+
+          SizedBox(
+            height: AppSpace.s12,
+          ),
+
+          // ------------------------------------------------------
+          // PRIVACY MESSAGE
+          // ------------------------------------------------------
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment:
+            MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.lock_outline_rounded,
@@ -473,13 +529,19 @@ class _CreateLearnerProfileScreenState
                 color: Fg.muted,
               ),
 
-              SizedBox(width: AppSpace.s6),
+              SizedBox(
+                width: AppSpace.s6,
+              ),
 
               Flexible(
                 child: Text(
                   'Your profile helps personalize your learning.',
-                  textAlign: TextAlign.center,
-                  style: AppText.caption.c(Fg.muted),
+                  textAlign:
+                  TextAlign.center,
+                  style:
+                  AppText.caption.c(
+                    Fg.muted,
+                  ),
                 ),
               ),
             ],
@@ -500,15 +562,19 @@ class _CreateLearnerProfileScreenState
         horizontal: AppSpace.s16,
       ),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient:
+        const LinearGradient(
           colors: [
             Color(0xFFE8EBFF),
             Color(0xFFF1E4FF),
           ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin:
+          Alignment.topLeft,
+          end:
+          Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(
+        borderRadius:
+        BorderRadius.circular(
           AppRadius.card,
         ),
       ),
@@ -516,25 +582,35 @@ class _CreateLearnerProfileScreenState
         children: [
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment:
+              MainAxisAlignment.center,
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
                 Text(
                   'Hi, learner! 👋',
-                  style: AppText.subheading.c(Fg.ink),
+                  style:
+                  AppText.subheading
+                      .c(Fg.ink),
                 ),
 
-                SizedBox(height: AppSpace.s6),
+                SizedBox(
+                  height: AppSpace.s6,
+                ),
 
                 Text(
                   'Let’s make a profile that feels just like you.',
-                  style: AppText.caption.c(Fg.muted),
+                  style:
+                  AppText.caption
+                      .c(Fg.muted),
                 ),
               ],
             ),
           ),
 
-          SizedBox(width: AppSpace.s8),
+          SizedBox(
+            width: AppSpace.s8,
+          ),
 
           SizedBox(
             width: Sz.w(120),
@@ -542,9 +618,15 @@ class _CreateLearnerProfileScreenState
             child: Image.asset(
               kCreateProfileChildImage,
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) {
+              errorBuilder:
+                  (
+                  context,
+                  error,
+                  stackTrace,
+                  ) {
                 return Icon(
-                  Icons.auto_awesome_rounded,
+                  Icons
+                      .auto_awesome_rounded,
                   size: Sz.w(60),
                   color: Fg.btn,
                 );
@@ -562,30 +644,48 @@ class _CreateLearnerProfileScreenState
 
   Widget _avatarCard() {
     return Container(
-      padding: EdgeInsets.all(AppSpace.s14),
+      padding: EdgeInsets.all(
+        AppSpace.s14,
+      ),
       decoration: Fg.cardDeco(),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
         children: [
           Text(
             'Choose your explorer',
-            style: AppText.subheading.c(Fg.ink),
+            style:
+            AppText.subheading
+                .c(Fg.ink),
           ),
 
-          SizedBox(height: AppSpace.s4),
+          SizedBox(
+            height: AppSpace.s4,
+          ),
 
           Text(
             'Pick an avatar for your learning journey.',
-            style: AppText.caption.c(Fg.muted),
+            style:
+            AppText.caption
+                .c(Fg.muted),
           ),
 
-          SizedBox(height: AppSpace.s14),
+          SizedBox(
+            height: AppSpace.s14,
+          ),
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(
+            mainAxisAlignment:
+            MainAxisAlignment
+                .spaceBetween,
+            children:
+            List.generate(
               _avatars.length,
-                  (index) => _avatarItem(index),
+                  (index) {
+                return _avatarItem(
+                  index,
+                );
+              },
             ),
           ),
         ],
@@ -594,56 +694,94 @@ class _CreateLearnerProfileScreenState
   }
 
   // ============================================================
-  // AVATAR ITEM
+  // SINGLE AVATAR
   // ============================================================
 
-  Widget _avatarItem(int index) {
-    final selected = _selectedAvatar == index;
+  Widget _avatarItem(
+      int index,
+      ) {
+    final bool selected =
+        _selectedAvatar == index;
 
     return GestureDetector(
       onTap: () {
         setState(() {
-          _selectedAvatar = index;
+          _selectedAvatar =
+              index;
         });
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+      child:
+      AnimatedContainer(
+        duration:
+        const Duration(
+          milliseconds: 200,
+        ),
         curve: Curves.easeOut,
         width: Sz.w(58),
         height: Sz.w(58),
-        padding: EdgeInsets.all(selected ? 3 : 2),
-        decoration: BoxDecoration(
+        padding:
+        EdgeInsets.all(
+          selected ? 3 : 2,
+        ),
+        decoration:
+        BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
           border: Border.all(
-            color: selected ? Fg.btn : Fg.border,
-            width: selected ? 3 : 1,
+            color: selected
+                ? Fg.btn
+                : Fg.border,
+            width:
+            selected ? 3 : 1,
           ),
-          boxShadow: selected
+          boxShadow:
+          selected
               ? [
             BoxShadow(
-              color: Fg.btn.withValues(alpha: 0.16),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: Fg.btn
+                  .withValues(
+                alpha:
+                0.16,
+              ),
+              blurRadius:
+              10,
+              offset:
+              const Offset(
+                0,
+                4,
+              ),
             ),
           ]
               : [],
         ),
         child: Stack(
-          clipBehavior: Clip.none,
+          clipBehavior:
+          Clip.none,
           children: [
+            // Avatar image
             Positioned.fill(
               child: ClipOval(
-                child: Image.asset(
+                child:
+                Image.asset(
                   _avatars[index],
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
+                  fit:
+                  BoxFit.cover,
+                  errorBuilder:
+                      (
+                      context,
+                      error,
+                      stackTrace,
+                      ) {
                     return Container(
-                      color: Fg.chipBg,
+                      color:
+                      Fg.chipBg,
                       child: Icon(
-                        Icons.person_rounded,
-                        color: Fg.muted,
-                        size: Sz.w(30),
+                        Icons
+                            .person_rounded,
+                        color:
+                        Fg.muted,
+                        size:
+                        Sz.w(30),
                       ),
                     );
                   },
@@ -651,21 +789,32 @@ class _CreateLearnerProfileScreenState
               ),
             ),
 
+            // Checkmark
             if (selected)
               Positioned(
                 right: -4,
                 bottom: -4,
-                child: Container(
-                  width: Sz.w(20),
-                  height: Sz.w(20),
-                  decoration: const BoxDecoration(
-                    color: Fg.btn,
-                    shape: BoxShape.circle,
+                child:
+                Container(
+                  width:
+                  Sz.w(20),
+                  height:
+                  Sz.w(20),
+                  decoration:
+                  const BoxDecoration(
+                    color:
+                    Fg.btn,
+                    shape:
+                    BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.check_rounded,
-                    size: Sz.w(14),
-                    color: Colors.white,
+                  child:
+                  Icon(
+                    Icons
+                        .check_rounded,
+                    size:
+                    Sz.w(14),
+                    color:
+                    Colors.white,
                   ),
                 ),
               ),
@@ -681,56 +830,102 @@ class _CreateLearnerProfileScreenState
 
   Widget _nicknameCard() {
     return InkWell(
-      borderRadius: BorderRadius.circular(
+      borderRadius:
+      BorderRadius.circular(
         AppRadius.card,
       ),
       onTap: _editNickname,
       child: Container(
-        padding: EdgeInsets.all(AppSpace.s14),
-        decoration: Fg.cardDeco(),
+        padding:
+        EdgeInsets.all(
+          AppSpace.s14,
+        ),
+        decoration:
+        Fg.cardDeco(),
         child: Row(
           children: [
             Container(
-              width: AppSize.inputIcon,
-              height: AppSize.inputIcon,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFE7EA),
-                borderRadius: BorderRadius.circular(
+              width:
+              AppSize.inputIcon,
+              height:
+              AppSize.inputIcon,
+              decoration:
+              BoxDecoration(
+                color:
+                const Color(
+                  0xFFFFE7EA,
+                ),
+                borderRadius:
+                BorderRadius
+                    .circular(
                   AppRadius.sm,
                 ),
               ),
               child: Icon(
-                Icons.edit_outlined,
-                size: AppSize.iconSm,
-                color: const Color(0xFFD45B70),
+                Icons
+                    .edit_outlined,
+                size:
+                AppSize.iconSm,
+                color:
+                const Color(
+                  0xFFD45B70,
+                ),
               ),
             ),
 
-            SizedBox(width: AppSpace.s10),
+            SizedBox(
+              width:
+              AppSpace.s10,
+            ),
 
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                CrossAxisAlignment
+                    .start,
                 children: [
                   Text(
                     'Nickname',
-                    style: AppText.label.c(Fg.ink),
+                    style:
+                    AppText.label
+                        .c(
+                      Fg.ink,
+                    ),
                   ),
 
-                  SizedBox(height: AppSpace.s2),
+                  SizedBox(
+                    height:
+                    AppSpace.s2,
+                  ),
 
                   Text(
                     _nickname,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.caption.c(Fg.muted),
+                    overflow:
+                    TextOverflow
+                        .ellipsis,
+                    style:
+                    AppText.caption
+                        .c(
+                      Fg.muted,
+                    ),
                   ),
                 ],
               ),
             ),
 
+            SizedBox(
+              width:
+              AppSpace.s10,
+            ),
+
             Text(
               'Edit',
-              style: AppText.captionBold.c(Fg.blue),
+              style:
+              AppText
+                  .captionBold
+                  .c(
+                Fg.blue,
+              ),
             ),
           ],
         ),
@@ -752,202 +947,80 @@ class _CreateLearnerProfileScreenState
   }) {
     return Material(
       color: background,
-      borderRadius: BorderRadius.circular(
+      borderRadius:
+      BorderRadius.circular(
         AppRadius.card,
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(
+        borderRadius:
+        BorderRadius.circular(
           AppRadius.card,
         ),
         onTap: onTap,
         child: Container(
-          height: AppSize.choiceCard,
-          padding: EdgeInsets.all(AppSpace.s12),
+          height:
+          AppSize.choiceCard,
+          padding:
+          EdgeInsets.all(
+            AppSpace.s12,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment:
+            CrossAxisAlignment
+                .start,
             children: [
               Icon(
                 icon,
-                size: AppSize.iconLg,
-                color: iconColor,
+                size:
+                AppSize.iconLg,
+                color:
+                iconColor,
               ),
 
               const Spacer(),
 
               Text(
                 label,
-                style: AppText.label.c(Fg.ink),
+                style:
+                AppText.label
+                    .c(Fg.ink),
               ),
 
-              SizedBox(height: AppSpace.s4),
+              SizedBox(
+                height:
+                AppSpace.s4,
+              ),
 
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       value,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption.c(Fg.muted),
+                      overflow:
+                      TextOverflow
+                          .ellipsis,
+                      style:
+                      AppText
+                          .caption
+                          .c(
+                        Fg.muted,
+                      ),
                     ),
                   ),
 
                   Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: AppSize.iconSm,
-                    color: iconColor,
+                    Icons
+                        .keyboard_arrow_down_rounded,
+                    size:
+                    AppSize.iconSm,
+                    color:
+                    iconColor,
                   ),
                 ],
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // PASSWORD SETUP CARD
-  // ============================================================
-
-  Widget _passwordCard() {
-    return Container(
-      padding: EdgeInsets.all(AppSpace.s14),
-      decoration: Fg.cardDeco(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: AppSize.inputIcon,
-                height: AppSize.inputIcon,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE5EFFF),
-                  borderRadius: BorderRadius.circular(
-                    AppRadius.sm,
-                  ),
-                ),
-                child: Icon(
-                  Icons.lock_outline_rounded,
-                  color: const Color(0xFF5269D8),
-                  size: AppSize.iconSm,
-                ),
-              ),
-
-              SizedBox(width: AppSpace.s10),
-
-              Expanded(
-                child: Text(
-                  'Create your login password',
-                  style: AppText.subheading.c(Fg.ink),
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: AppSpace.s8),
-
-          Text(
-            'Choose a password with at least 8 characters. '
-                'You will use your nickname and password to log in.',
-            style: AppText.caption.c(Fg.muted),
-          ),
-
-          SizedBox(height: AppSpace.s12),
-
-          TextField(
-            controller: _passwordController,
-            keyboardType: TextInputType.visiblePassword,
-            obscureText: !_showPassword,
-            maxLength: 128,
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: 'Create password',
-              hintText: 'At least 8 characters',
-              counterText: '',
-              filled: true,
-              fillColor: Fg.chipBg,
-              prefixIcon: const Icon(
-                Icons.password_rounded,
-              ),
-              suffixIcon: IconButton(
-                tooltip: _showPassword
-                    ? 'Hide password'
-                    : 'Show password',
-                onPressed: () {
-                  setState(() {
-                    _showPassword = !_showPassword;
-                  });
-                },
-                icon: Icon(
-                  _showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(
-                  AppRadius.md,
-                ),
-              ),
-            ),
-          ),
-
-          SizedBox(height: AppSpace.s10),
-
-          TextField(
-            controller: _confirmPasswordController,
-            keyboardType: TextInputType.visiblePassword,
-            obscureText: !_showPassword,
-            maxLength: 128,
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) {
-              if (!_isCreating) {
-                _buildProfile();
-              }
-            },
-            decoration: InputDecoration(
-              labelText: 'Confirm password',
-              hintText: 'Re-enter your password',
-              counterText: '',
-              filled: true,
-              fillColor: Fg.chipBg,
-              prefixIcon: const Icon(
-                Icons.verified_user_outlined,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(
-                  AppRadius.md,
-                ),
-              ),
-            ),
-          ),
-
-          Row(
-            children: [
-              Checkbox(
-                value: _showPassword,
-                activeColor: Fg.btn,
-                onChanged: (value) {
-                  setState(() {
-                    _showPassword = value ?? false;
-                  });
-                },
-              ),
-
-              Expanded(
-                child: Text(
-                  'Show passwords',
-                  style: AppText.caption.c(Fg.muted),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

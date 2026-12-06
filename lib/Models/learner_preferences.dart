@@ -37,6 +37,22 @@ class LearnerPreferences {
   /// Abhi ki chuni hui settings (baad mein Firestore se load hongi)
   static LearnerPreferences current = const LearnerPreferences();
 
+  /// Server (PostgreSQL) se aaye hue map se settings banao
+  factory LearnerPreferences.fromMap(Map<String, dynamic> m) {
+    const d = LearnerPreferences();
+    return LearnerPreferences(
+      textSize: m['textSize'] as String? ?? d.textSize,
+      contrast: m['contrast'] as String? ?? d.contrast,
+      narration: m['narration'] as bool? ?? d.narration,
+      captions: m['captions'] as String? ?? d.captions,
+      signLanguage: m['signLanguage'] as String? ?? d.signLanguage,
+      reducedMotion: m['reducedMotion'] as bool? ?? d.reducedMotion,
+      pace: m['pace'] as String? ?? d.pace,
+      simplified: m['simplified'] as String? ?? d.simplified,
+      focusTimer: m['focusTimer'] as String? ?? d.focusTimer,
+    );
+  }
+
   /// Accessibility profile ke hisab se shuruaati settings
   factory LearnerPreferences.forProfile(String? profile) {
     const base = LearnerPreferences();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../Models/onboarding_choice.dart';
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
@@ -48,6 +49,8 @@ class _AccessibilityProfileScreenState
       );
       return;
     }
+
+    OnboardingChoice.accessibilityProfile = _selectedProfile;
 
     Navigator.of(context).push(
       MaterialPageRoute(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'QuizScreen.dart';
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
@@ -131,18 +132,13 @@ class SubjectLibraryTab extends StatelessWidget {
                   return;
                 }
 
-                if (s.id == 'math') {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const QuizScreen(
-                        subjectName: 'Mathematics',
-                      ),
-                    ),
-                  );
-                } else {
-                  _soon(context, '${s.name} quizzes are coming soon.');
-                }
+                // Quiz: subject ke naam se server sawal deta hai
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QuizScreen(subjectName: s.name),
+                  ),
+                );
               },
             ),
             SizedBox(height: AppSpace.s10),
