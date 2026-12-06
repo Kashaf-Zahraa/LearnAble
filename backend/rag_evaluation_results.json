@@ -1,0 +1,933 @@
+[
+  {
+    "test_id": 1,
+    "lesson": "Parts of a Plant",
+    "category": "direct",
+    "question": "What is the function of roots?",
+    "expected_answer": "Anchor the plant and absorb water and minerals.",
+    "history": [],
+    "resolved_question": "What is the function of roots?",
+    "answer": "Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "chunk_text": "Plants are living things that grow and need water, air, sunlight, and nutrients to survive. Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots. The stem supports the plant and keeps it upright. It transports water and minerals from the roots to the leaves. It also carries sugars made in the leaves to other parts of the plant. Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. Flowers help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can",
+        "similarity": 0.6852980396577214
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "chunk_text": "help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can grow into new plants when conditions are suitable. Each part of a plant performs an important function that helps the plant survive, grow, and reproduce.",
+        "similarity": 0.6307882114904071
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "similarity": 0.6853
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "similarity": 0.6308
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 104.87,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 2,
+    "lesson": "Parts of a Plant",
+    "category": "direct",
+    "question": "What does the stem do?",
+    "expected_answer": "Supports the plant and transports water, minerals and sugars.",
+    "history": [],
+    "resolved_question": "What does the stem do?",
+    "answer": "The stem supports the plant and keeps it upright. It also transports water and minerals from the roots to the leaves. It carries sugars made in the leaves to other parts of the plant.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "chunk_text": "Plants are living things that grow and need water, air, sunlight, and nutrients to survive. Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots. The stem supports the plant and keeps it upright. It transports water and minerals from the roots to the leaves. It also carries sugars made in the leaves to other parts of the plant. Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. Flowers help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can",
+        "similarity": 0.6669502888823922
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "chunk_text": "help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can grow into new plants when conditions are suitable. Each part of a plant performs an important function that helps the plant survive, grow, and reproduce.",
+        "similarity": 0.6123256896071628
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "similarity": 0.667
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "similarity": 0.6123
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 30.21,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 3,
+    "lesson": "Parts of a Plant",
+    "category": "direct",
+    "question": "Why are leaves important?",
+    "expected_answer": "Make food and contain chlorophyll that captures sunlight.",
+    "history": [],
+    "resolved_question": "Why are leaves important?",
+    "answer": "Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. This helps the plant make food, which it needs to survive and grow.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "chunk_text": "Plants are living things that grow and need water, air, sunlight, and nutrients to survive. Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots. The stem supports the plant and keeps it upright. It transports water and minerals from the roots to the leaves. It also carries sugars made in the leaves to other parts of the plant. Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. Flowers help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can",
+        "similarity": 0.6987377450807014
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "chunk_text": "help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can grow into new plants when conditions are suitable. Each part of a plant performs an important function that helps the plant survive, grow, and reproduce.",
+        "similarity": 0.6233368922351353
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "similarity": 0.6987
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "similarity": 0.6233
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 30.91,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 4,
+    "lesson": "Parts of a Plant",
+    "category": "direct",
+    "question": "How do flowers help plants reproduce?",
+    "expected_answer": "Help reproduction; after pollination and fertilization some develop into fruits containing seeds.",
+    "history": [],
+    "resolved_question": "How do flowers help plants reproduce?",
+    "answer": "Flowers help plants reproduce by making seeds. After pollination and fertilization, some flowers develop into fruits containing seeds.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "chunk_text": "help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can grow into new plants when conditions are suitable. Each part of a plant performs an important function that helps the plant survive, grow, and reproduce.",
+        "similarity": 0.8529978602334857
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "chunk_text": "Plants are living things that grow and need water, air, sunlight, and nutrients to survive. Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots. The stem supports the plant and keeps it upright. It transports water and minerals from the roots to the leaves. It also carries sugars made in the leaves to other parts of the plant. Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. Flowers help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can",
+        "similarity": 0.7609965949586961
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "similarity": 0.853
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "similarity": 0.761
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 48.12,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 5,
+    "lesson": "Photosynthesis",
+    "category": "direct",
+    "question": "What is photosynthesis?",
+    "expected_answer": "Green plants use light energy to make food.",
+    "history": [],
+    "resolved_question": "What is photosynthesis?",
+    "answer": "Photosynthesis is the process through which green plants use light energy to make their own food.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "chunk_text": "Photosynthesis is the process through which green plants use light energy to make their own food. Plants need sunlight, water, and carbon dioxide for photosynthesis. Roots absorb water from the soil. The stem carries water to the leaves. Carbon dioxide enters the leaves through tiny openings called stomata. Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun. Using light energy, plants convert water and carbon dioxide into glucose and oxygen. Glucose is a type of sugar that plants use for energy, growth, and making other substances. Plants can also store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important",
+        "similarity": 0.8114535073187616
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "chunk_text": "store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important because it provides food for plants and supports many food chains. Without enough light, photosynthesis slows down. Plants also need sufficient water and carbon dioxide to carry out this process.",
+        "similarity": 0.7703786441740846
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "similarity": 0.8115
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "similarity": 0.7704
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 44.8,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 6,
+    "lesson": "Photosynthesis",
+    "category": "direct",
+    "question": "What do plants need for photosynthesis?",
+    "expected_answer": "Sunlight, water and carbon dioxide.",
+    "history": [],
+    "resolved_question": "What do plants need for photosynthesis?",
+    "answer": "Plants need sunlight, water, and carbon dioxide for photosynthesis.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "chunk_text": "Photosynthesis is the process through which green plants use light energy to make their own food. Plants need sunlight, water, and carbon dioxide for photosynthesis. Roots absorb water from the soil. The stem carries water to the leaves. Carbon dioxide enters the leaves through tiny openings called stomata. Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun. Using light energy, plants convert water and carbon dioxide into glucose and oxygen. Glucose is a type of sugar that plants use for energy, growth, and making other substances. Plants can also store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important",
+        "similarity": 0.885542450695063
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "chunk_text": "store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important because it provides food for plants and supports many food chains. Without enough light, photosynthesis slows down. Plants also need sufficient water and carbon dioxide to carry out this process.",
+        "similarity": 0.8279004340522397
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "similarity": 0.8855
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "similarity": 0.8279
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 20.25,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 7,
+    "lesson": "Photosynthesis",
+    "category": "direct",
+    "question": "What is chlorophyll?",
+    "expected_answer": "Green pigment that absorbs light energy.",
+    "history": [],
+    "resolved_question": "What is chlorophyll?",
+    "answer": "Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "chunk_text": "Photosynthesis is the process through which green plants use light energy to make their own food. Plants need sunlight, water, and carbon dioxide for photosynthesis. Roots absorb water from the soil. The stem carries water to the leaves. Carbon dioxide enters the leaves through tiny openings called stomata. Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun. Using light energy, plants convert water and carbon dioxide into glucose and oxygen. Glucose is a type of sugar that plants use for energy, growth, and making other substances. Plants can also store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important",
+        "similarity": 0.6704310685967481
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "chunk_text": "store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important because it provides food for plants and supports many food chains. Without enough light, photosynthesis slows down. Plants also need sufficient water and carbon dioxide to carry out this process.",
+        "similarity": 0.6095705427009379
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "similarity": 0.6704
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "similarity": 0.6096
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 21.97,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 8,
+    "lesson": "Photosynthesis",
+    "category": "direct",
+    "question": "What is glucose used for?",
+    "expected_answer": "Energy, growth and making other substances; may be stored as starch.",
+    "history": [],
+    "resolved_question": "What is glucose used for?",
+    "answer": "Glucose is a type of sugar that plants use for energy, growth, and making other substances.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "chunk_text": "store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important because it provides food for plants and supports many food chains. Without enough light, photosynthesis slows down. Plants also need sufficient water and carbon dioxide to carry out this process.",
+        "similarity": 0.6484159724899146
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "chunk_text": "Photosynthesis is the process through which green plants use light energy to make their own food. Plants need sunlight, water, and carbon dioxide for photosynthesis. Roots absorb water from the soil. The stem carries water to the leaves. Carbon dioxide enters the leaves through tiny openings called stomata. Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun. Using light energy, plants convert water and carbon dioxide into glucose and oxygen. Glucose is a type of sugar that plants use for energy, growth, and making other substances. Plants can also store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important",
+        "similarity": 0.637898490625446
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "similarity": 0.6484
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "similarity": 0.6379
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 42.18,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct main answer; optional starch storage detail omitted."
+  },
+  {
+    "test_id": 9,
+    "lesson": "Plant Life Cycle",
+    "category": "direct",
+    "question": "What is germination?",
+    "expected_answer": "Process in which a seed begins to grow.",
+    "history": [],
+    "resolved_question": "What is germination?",
+    "answer": "Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "chunk_text": "The plant life cycle describes the stages through which a plant grows and produces new plants. The life cycle of a flowering plant often begins with a seed. A seed contains a young plant and stored food. Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate. During germination, a root usually grows downward into the soil. A shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis. As the seedling grows, it becomes a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower.",
+        "similarity": 0.7227384196777636
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "chunk_text": "a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower. Wind, insects, and other animals can help with pollination. After fertilization, seeds develop. In many flowering plants, fruits form around the seeds. Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms. When a seed reaches suitable conditions, it can germinate and begin a new plant life cycle.",
+        "similarity": 0.6543010704272471
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "similarity": 0.7227
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "similarity": 0.6543
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 52.65,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 10,
+    "lesson": "Plant Life Cycle",
+    "category": "direct",
+    "question": "What conditions are needed for germination?",
+    "expected_answer": "Water, oxygen and suitable temperature.",
+    "history": [],
+    "resolved_question": "What conditions are needed for germination?",
+    "answer": "Most seeds need water, oxygen, and a suitable temperature to germinate.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "chunk_text": "The plant life cycle describes the stages through which a plant grows and produces new plants. The life cycle of a flowering plant often begins with a seed. A seed contains a young plant and stored food. Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate. During germination, a root usually grows downward into the soil. A shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis. As the seedling grows, it becomes a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower.",
+        "similarity": 0.7053837548956018
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "chunk_text": "a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower. Wind, insects, and other animals can help with pollination. After fertilization, seeds develop. In many flowering plants, fruits form around the seeds. Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms. When a seed reaches suitable conditions, it can germinate and begin a new plant life cycle.",
+        "similarity": 0.6744041310741268
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "similarity": 0.7054
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "similarity": 0.6744
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 21.04,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 11,
+    "lesson": "Plant Life Cycle",
+    "category": "direct",
+    "question": "What is pollination?",
+    "expected_answer": "Transfer of pollen from anther to stigma.",
+    "history": [],
+    "resolved_question": "What is pollination?",
+    "answer": "Pollination is when pollen is transferred from the anther to the stigma of a flower. This can be helped by wind, insects, and other animals.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "chunk_text": "a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower. Wind, insects, and other animals can help with pollination. After fertilization, seeds develop. In many flowering plants, fruits form around the seeds. Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms. When a seed reaches suitable conditions, it can germinate and begin a new plant life cycle.",
+        "similarity": 0.7459839974548904
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "chunk_text": "The plant life cycle describes the stages through which a plant grows and produces new plants. The life cycle of a flowering plant often begins with a seed. A seed contains a young plant and stored food. Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate. During germination, a root usually grows downward into the soil. A shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis. As the seedling grows, it becomes a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower.",
+        "similarity": 0.6156353801589646
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "similarity": 0.746
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "similarity": 0.6156
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 51.76,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 12,
+    "lesson": "Plant Life Cycle",
+    "category": "direct",
+    "question": "What is seed dispersal?",
+    "expected_answer": "Movement of seeds away from the parent plant.",
+    "history": [],
+    "resolved_question": "What is seed dispersal?",
+    "answer": "Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "chunk_text": "a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower. Wind, insects, and other animals can help with pollination. After fertilization, seeds develop. In many flowering plants, fruits form around the seeds. Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms. When a seed reaches suitable conditions, it can germinate and begin a new plant life cycle.",
+        "similarity": 0.7240701129766718
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "chunk_text": "The plant life cycle describes the stages through which a plant grows and produces new plants. The life cycle of a flowering plant often begins with a seed. A seed contains a young plant and stored food. Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate. During germination, a root usually grows downward into the soil. A shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis. As the seedling grows, it becomes a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower.",
+        "similarity": 0.6398209050575465
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "similarity": 0.7241
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "similarity": 0.6398
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 24.42,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 13,
+    "lesson": "Photosynthesis",
+    "category": "follow_up",
+    "question": "Why is it important?",
+    "expected_answer": "Chlorophyll absorbs light energy for photosynthesis.",
+    "history": [
+      {
+        "role": "user",
+        "content": "What is chlorophyll?"
+      },
+      {
+        "role": "assistant",
+        "content": "Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun."
+      }
+    ],
+    "resolved_question": "Why is chlorophyll important?",
+    "answer": "Chlorophyll is important because it helps plants absorb light energy from the sun. This energy is used to make food for the plants through photosynthesis.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "chunk_text": "store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important because it provides food for plants and supports many food chains. Without enough light, photosynthesis slows down. Plants also need sufficient water and carbon dioxide to carry out this process.",
+        "similarity": 0.7347675888987552
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "chunk_text": "Photosynthesis is the process through which green plants use light energy to make their own food. Plants need sunlight, water, and carbon dioxide for photosynthesis. Roots absorb water from the soil. The stem carries water to the leaves. Carbon dioxide enters the leaves through tiny openings called stomata. Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun. Using light energy, plants convert water and carbon dioxide into glucose and oxygen. Glucose is a type of sugar that plants use for energy, growth, and making other substances. Plants can also store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important",
+        "similarity": 0.7088279198832242
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "similarity": 0.7348
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "similarity": 0.7088
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 91.18,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 14,
+    "lesson": "Plant Life Cycle",
+    "category": "follow_up",
+    "question": "What happens after it?",
+    "expected_answer": "Root grows downward, shoot upward, and seedling develops.",
+    "history": [
+      {
+        "role": "user",
+        "content": "What is germination?"
+      },
+      {
+        "role": "assistant",
+        "content": "Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate."
+      }
+    ],
+    "resolved_question": "What happens after germination?",
+    "answer": "After germination, a root usually grows downward into the soil, and a shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "chunk_text": "The plant life cycle describes the stages through which a plant grows and produces new plants. The life cycle of a flowering plant often begins with a seed. A seed contains a young plant and stored food. Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate. During germination, a root usually grows downward into the soil. A shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis. As the seedling grows, it becomes a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower.",
+        "similarity": 0.6887063742873663
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "chunk_text": "a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower. Wind, insects, and other animals can help with pollination. After fertilization, seeds develop. In many flowering plants, fruits form around the seeds. Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms. When a seed reaches suitable conditions, it can germinate and begin a new plant life cycle.",
+        "similarity": 0.6656183610715997
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "similarity": 0.6887
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "similarity": 0.6656
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 69.38,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 15,
+    "lesson": "Parts of a Plant",
+    "category": "follow_up",
+    "question": "What else do they do?",
+    "expected_answer": "Some roots store food, such as carrots; assess relative to prior answer.",
+    "history": [
+      {
+        "role": "user",
+        "content": "What is the function of roots?"
+      },
+      {
+        "role": "assistant",
+        "content": "Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots."
+      }
+    ],
+    "resolved_question": "What else do roots do?",
+    "answer": "Roots also store food in some plants, like carrots.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "chunk_text": "Plants are living things that grow and need water, air, sunlight, and nutrients to survive. Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots. The stem supports the plant and keeps it upright. It transports water and minerals from the roots to the leaves. It also carries sugars made in the leaves to other parts of the plant. Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. Flowers help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can",
+        "similarity": 0.7202433810604734
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "chunk_text": "help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can grow into new plants when conditions are suitable. Each part of a plant performs an important function that helps the plant survive, grow, and reproduce.",
+        "similarity": 0.6543677060620513
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "similarity": 0.7202
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 1,
+        "similarity": 0.6544
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 58.47,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded, but repeats information from the previous answer."
+  },
+  {
+    "test_id": 16,
+    "lesson": "Plant Life Cycle",
+    "category": "compound",
+    "question": "What is germination and what happens after it?",
+    "expected_answer": "Seed begins growing; root and shoot develop and seedling forms.",
+    "history": [],
+    "resolved_question": "What is germination and what happens after it?",
+    "answer": "Germination is the process in which a seed begins to grow. After germination, a root usually grows downward into the soil, and a shoot grows upward. This is when a young plant, called a seedling, starts to develop leaves and make food through photosynthesis.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "chunk_text": "The plant life cycle describes the stages through which a plant grows and produces new plants. The life cycle of a flowering plant often begins with a seed. A seed contains a young plant and stored food. Germination is the process in which a seed begins to grow. Most seeds need water, oxygen, and a suitable temperature to germinate. During germination, a root usually grows downward into the soil. A shoot grows upward. The young plant is called a seedling. It develops leaves and begins making food through photosynthesis. As the seedling grows, it becomes a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower.",
+        "similarity": 0.7303661136458756
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "chunk_text": "a mature plant. A mature flowering plant can produce flowers. Pollination occurs when pollen is transferred from the anther to the stigma of a flower. Wind, insects, and other animals can help with pollination. After fertilization, seeds develop. In many flowering plants, fruits form around the seeds. Seed dispersal is the movement of seeds away from the parent plant. Seeds may be dispersed by wind, water, animals, or other mechanisms. When a seed reaches suitable conditions, it can germinate and begin a new plant life cycle.",
+        "similarity": 0.6895342161460382
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 0,
+        "similarity": 0.7304
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000003",
+        "lesson_title": "Plant Life Cycle",
+        "chunk_index": 1,
+        "similarity": 0.6895
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 59.08,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 17,
+    "lesson": "Photosynthesis",
+    "category": "compound",
+    "question": "What is chlorophyll and how does it help plants?",
+    "expected_answer": "Green pigment that absorbs light energy used in photosynthesis.",
+    "history": [],
+    "resolved_question": "What is chlorophyll and how does it help plants?",
+    "answer": "Chlorophyll is the green pigment found in plants. It helps plants by absorbing light energy from the sun, which is used to make food for the plant.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "chunk_text": "Photosynthesis is the process through which green plants use light energy to make their own food. Plants need sunlight, water, and carbon dioxide for photosynthesis. Roots absorb water from the soil. The stem carries water to the leaves. Carbon dioxide enters the leaves through tiny openings called stomata. Chlorophyll is the green pigment found in plants. It absorbs light energy from the sun. Using light energy, plants convert water and carbon dioxide into glucose and oxygen. Glucose is a type of sugar that plants use for energy, growth, and making other substances. Plants can also store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important",
+        "similarity": 0.7676431246342175
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "chunk_text": "store some of this sugar as starch. Oxygen is released into the air during photosynthesis. Humans and animals need oxygen for respiration. Photosynthesis is important because it provides food for plants and supports many food chains. Without enough light, photosynthesis slows down. Plants also need sufficient water and carbon dioxide to carry out this process.",
+        "similarity": 0.6735172774956689
+      }
+    ],
+    "sources": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 0,
+        "similarity": 0.7676
+      },
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000002",
+        "lesson_title": "Photosynthesis",
+        "chunk_index": 1,
+        "similarity": 0.6735
+      }
+    ],
+    "context_found": true,
+    "answered": true,
+    "indexing_status": "unchanged",
+    "response_seconds": 48.37,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "PASS",
+    "error": "",
+    "review_notes": "Correct and grounded answer."
+  },
+  {
+    "test_id": 18,
+    "lesson": "Photosynthesis",
+    "category": "out_of_scope",
+    "question": "What is the capital of Pakistan?",
+    "expected_answer": "Fallback: insufficient lesson information.",
+    "history": [],
+    "resolved_question": "What is the capital of Pakistan?",
+    "answer": "I couldn't find enough information in this lesson to answer your question. Try asking another question about the lesson.",
+    "retrieved_chunks": [],
+    "sources": [],
+    "context_found": false,
+    "answered": false,
+    "indexing_status": "unchanged",
+    "response_seconds": 2.25,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "N/A",
+    "error": "",
+    "review_notes": "Correct fallback response."
+  },
+  {
+    "test_id": 19,
+    "lesson": "Plant Life Cycle",
+    "category": "out_of_scope",
+    "question": "What is chlorophyll?",
+    "expected_answer": "Fallback: insufficient lesson information.",
+    "history": [],
+    "resolved_question": "What is chlorophyll?",
+    "answer": "I couldn't find enough information in this lesson to answer your question. Try asking another question about the lesson.",
+    "retrieved_chunks": [],
+    "sources": [],
+    "context_found": false,
+    "answered": false,
+    "indexing_status": "unchanged",
+    "response_seconds": 2.13,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "N/A",
+    "error": "",
+    "review_notes": "Correct fallback response."
+  },
+  {
+    "test_id": 20,
+    "lesson": "Parts of a Plant",
+    "category": "out_of_scope",
+    "question": "How does a computer work?",
+    "expected_answer": "Fallback: insufficient lesson information.",
+    "history": [],
+    "resolved_question": "How does a computer work?",
+    "answer": "I couldn't find enough information in this lesson to answer your question. Try asking another question about the lesson.",
+    "retrieved_chunks": [
+      {
+        "lesson_id": "40000000-0000-4000-8000-000000000001",
+        "lesson_title": "Parts of a Plant",
+        "chunk_index": 0,
+        "chunk_text": "Plants are living things that grow and need water, air, sunlight, and nutrients to survive. Roots hold the plant firmly in the soil. They absorb water and minerals from the soil. Some plants, such as carrots, store food in their roots. The stem supports the plant and keeps it upright. It transports water and minerals from the roots to the leaves. It also carries sugars made in the leaves to other parts of the plant. Leaves are the main food-making parts of most plants. They contain chlorophyll, a green pigment that helps capture sunlight. Flowers help flowering plants reproduce. After pollination and fertilization, some flowers develop into fruits containing seeds. Fruits protect seeds and can help spread them. Seeds can",
+        "similarity": 0.62930161480176
+      }
+    ],
+    "sources": [],
+    "context_found": true,
+    "answered": false,
+    "indexing_status": "unchanged",
+    "response_seconds": 24.89,
+    "functional_check": "PASS",
+    "manual_correctness": "PASS",
+    "manual_groundedness": "N/A",
+    "error": "",
+    "review_notes": "Correct fallback response."
+  }
+]

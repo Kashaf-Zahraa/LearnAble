@@ -14,8 +14,13 @@ from models import (
     AccessibilityProfile, LearnerPreferences, LearnerSubject,
 )
 from security import verified_token, current_user
+from lesson_routes import router as lesson_router
+from rag.routes import router as ai_router
+from learning_access import require_lesson_access
 
 app = FastAPI(title="LearnAble API")
+app.include_router(lesson_router)
+app.include_router(ai_router)
 
 # Flutter web (browser) ke liye CORS. Android/iOS app ko iski zaroorat nahi,
 # lekin browser mein test karte waqt ye zaroori hai.
@@ -239,9 +244,10 @@ def require_learner(user: User, db: Session) -> Learner:
 
 @app.get("/quiz/questions")
 def get_quiz_questions(
-    subject_name: str,
-    user: User = Depends(current_user),
-    db: Session = Depends(get_db),
+        subject_name: str,
+        lesson_id: Optional[UUID] = None,
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
 ):
     learner = require_learner(user, db)
     try:
@@ -259,6 +265,14 @@ def get_quiz_questions(
         ).first()
         if enrolled is None:
             raise HTTPException(status_code=403, detail="Learner is not enrolled in this subject")
+
+        if lesson_id is not None:
+            lesson = require_lesson_access(db, learner.user_id, lesson_id)
+            if lesson["subject_id"] != subject_id:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Lesson does not belong to this subject",
+                )
 
         db.execute(
             text(
@@ -286,6 +300,8 @@ def get_quiz_questions(
                 WHERE q.subject_id = :s
                   AND q.grade = :g
                   AND q.is_active = TRUE
+                  AND (CAST(:lesson_id AS UUID) IS NULL
+                       OR q.lesson_id = CAST(:lesson_id AS UUID))
                 ORDER BY
                     CASE WHEN EXISTS (
                         SELECT 1 FROM quiz_attempts qa
@@ -295,7 +311,8 @@ def get_quiz_questions(
                     q.created_at ASC
                 """
             ),
-            {"s": subject_id, "g": grade, "l": learner.user_id, "r": rating, "start": ELO_START},
+            {"s": subject_id, "g": grade, "l": learner.user_id, "r": rating,
+             "start": ELO_START, "lesson_id": str(lesson_id) if lesson_id is not None else None},
         ).all()
     except SQLAlchemyError:
         db.rollback()
@@ -304,6 +321,7 @@ def get_quiz_questions(
     return {
         "grade": grade,
         "subject": subject_name,
+        "lesson_id": str(lesson_id) if lesson_id is not None else None,
         "learner_elo": rating,
         "total_questions": len(rows),
         "questions": [
@@ -320,9 +338,9 @@ def get_quiz_questions(
 
 @app.post("/quiz/submit")
 def submit_quiz_answer(
-    answer: QuizAnswerIn,
-    user: User = Depends(current_user),
-    db: Session = Depends(get_db),
+        answer: QuizAnswerIn,
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
 ):
     learner = require_learner(user, db)
     try:
@@ -373,8 +391,8 @@ def submit_quiz_answer(
         )
 
         is_correct = (
-            answer.selected_answer.strip().casefold()
-            == correct_answer.strip().casefold()
+                answer.selected_answer.strip().casefold()
+                == correct_answer.strip().casefold()
         )
 
         expected = 1 / (1 + 10 ** ((question_elo - learner_elo) / 400))
