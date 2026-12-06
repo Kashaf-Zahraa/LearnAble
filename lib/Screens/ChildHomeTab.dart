@@ -6,6 +6,7 @@ import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/layout_helpers.dart';
 import '../Widgets/screen_shell.dart';
+import 'ChapterScreen.dart';
 
 class ChildHomeTab extends StatelessWidget {
   final VoidCallback onOpenLibrary;
@@ -173,7 +174,25 @@ class ChildHomeTab extends StatelessWidget {
           SizedBox(height: AppSpace.s6),
           twoColumnGrid([
             for (final s in subjects)
-              _IslandCard(subject: s, onTap: onOpenLibrary),
+              _IslandCard(
+                subject: s,
+                onTap: () {
+                  if (s.premium ||
+                      !SubjectCatalog.selected.contains(s.id)) {
+                    onOpenLibrary();
+                    return;
+                  }
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChapterScreen(
+                        subject: s,
+                      ),
+                    ),
+                  );
+                },
+              ),
           ]),
           SizedBox(height: AppSpace.s16),
 
@@ -243,7 +262,7 @@ class ChildHomeTab extends StatelessWidget {
         child: Image.asset(
           profile.avatarPath,
           fit: BoxFit.cover,
-          errorBuilder: (_, error, __) => Icon(
+          errorBuilder: (_, error, _) => Icon(
             Icons.person_rounded,
             size: AppSize.iconLg,
             color: Fg.muted,
@@ -305,7 +324,7 @@ class _StatCard extends StatelessWidget {
                   tween: IntTween(begin: 0, end: count!),
                   duration: const Duration(milliseconds: 900),
                   curve: Curves.easeOut,
-                  builder: (_, v, __) => Text('$v', style: valueStyle),
+                  builder: (_, v, _) => Text('$v', style: valueStyle),
                 )
               else
                 Text(text ?? '', style: valueStyle),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'QuizScreen.dart';
+import 'ChapterScreen.dart';
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
 import '../Widgets/app_sizes.dart';
@@ -136,7 +136,9 @@ class SubjectLibraryTab extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => QuizScreen(subjectName: s.name),
+                    builder: (_) => ChapterScreen(
+                      subject: s,
+                    ),
                   ),
                 );
               },

@@ -1,15 +1,17 @@
-
 import 'package:flutter/material.dart';
-//import 'package:flutter/gestures.dart';
 
 import '../Services/api_service.dart';
+import '../Widgets/screen_shell.dart';
+import '../Widgets/app_sizes.dart';
 
 class QuizScreen extends StatefulWidget {
   final String subjectName;
+  final String? lessonId;
 
   const QuizScreen({
     super.key,
     this.subjectName = 'Mathematics',
+    this.lessonId,
   });
 
   @override
@@ -48,6 +50,7 @@ class _QuizScreenState extends State<QuizScreen> {
     try {
       final questions = await ApiService.getQuizQuestions(
         widget.subjectName,
+        lessonId: widget.lessonId,
       );
 
       if (!mounted) return;
@@ -148,15 +151,24 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FF),
-      appBar: AppBar(
-        title: Text(widget.subjectName),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF26345D),
-        elevation: 0,
-      ),
+      backgroundColor: Fg.bg,
       body: SafeArea(
-        child: _buildBody(),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: AppSize.maxWidth),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: AppSpace.s8),
+                  AppHeader(title: 'Quiz', subtitle: widget.subjectName),
+                  Expanded(child: _buildBody()),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -173,6 +185,14 @@ class _QuizScreenState extends State<QuizScreen> {
         icon: Icons.error_outline_rounded,
         title: 'Unable to load quiz',
         message: _error!,
+      );
+    }
+
+    if (_finished && _questions.isEmpty) {
+      return _messageScreen(
+        icon: Icons.quiz_outlined,
+        title: 'Quiz coming soon',
+        message: 'There are no questions available yet.',
       );
     }
 
@@ -197,7 +217,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final isCorrect = _result?['is_correct'] == true;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -218,29 +238,30 @@ class _QuizScreenState extends State<QuizScreen> {
             borderRadius: BorderRadius.circular(10),
           ),
 
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
 
-          const Text(
-            'Think carefully!',
-            style: TextStyle(
-              fontSize: 16,
-              color: Color(0xFF5269D8),
-              fontWeight: FontWeight.bold,
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: Fg.cardDeco(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.lightbulb_outline_rounded, color: Fg.blue),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('Think carefully!', style: AppText.heading.c(Fg.blue))),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  question['question_text']?.toString() ?? '',
+                  style: TextStyle(fontSize: Sz.sp(22), fontWeight: FontWeight.bold, color: Fg.ink),
+                ),
+              ],
             ),
           ),
-
-          const SizedBox(height: 12),
-
-          Text(
-            question['question_text'] ?? '',
-            style: const TextStyle(
-              fontSize: 25,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF26345D),
-            ),
-          ),
-
-          const SizedBox(height: 28),
+          const SizedBox(height: 18),
 
           for (final option in options)
             _optionTile(option),
@@ -302,6 +323,8 @@ class _QuizScreenState extends State<QuizScreen> {
         },
         style: OutlinedButton.styleFrom(
           alignment: Alignment.centerLeft,
+          minimumSize: const Size(double.infinity, 56),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           padding: const EdgeInsets.all(18),
           backgroundColor: selected
               ? const Color(0xFFE5EFFF)
@@ -324,11 +347,11 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
             ),
-            if (selected)
-              const Icon(
-                Icons.check_circle,
-                color: Color(0xFF5269D8),
-              ),
+            const SizedBox(width: 8),
+            Icon(
+              selected ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: selected ? Fg.blue : Fg.muted,
+            ),
           ],
         ),
       ),
@@ -392,8 +415,8 @@ class _QuizScreenState extends State<QuizScreen> {
     required String message,
   }) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
