@@ -33,7 +33,9 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
 
     if (!skip && _picked.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pick at least one subject, or tap Skip.')),
+        const SnackBar(
+          content: Text('Pick at least one subject, or tap Skip.'),
+        ),
       );
       return;
     }
@@ -56,7 +58,7 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
     // Pichli saari screens hata kar seedha Home par
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainShell()),
-          (route) => false,
+      (route) => false,
     );
   }
 
@@ -148,9 +150,7 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
                             ? 'Tap to choose'
                             : '${_picked.length} picked',
                         style: AppText.captionBold.c(
-                          _picked.isEmpty
-                              ? Fg.muted
-                              : const Color(0xFF37845A),
+                          _picked.isEmpty ? Fg.muted : const Color(0xFF37845A),
                         ),
                       ),
                     ],
@@ -188,15 +188,17 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
               Center(
                 child: TextButton(
                   onPressed: () => _finish(skip: true),
-                  child: Text('Skip for now',
-                      style: AppText.label.c(Fg.blue)),
+                  child: Text('Skip for now', style: AppText.label.c(Fg.blue)),
                 ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.favorite_outline_rounded,
-                      size: AppSize.iconXs, color: const Color(0xFFD45B70)),
+                  Icon(
+                    Icons.favorite_outline_rounded,
+                    size: AppSize.iconXs,
+                    color: const Color(0xFFD45B70),
+                  ),
                   SizedBox(width: AppSpace.s4),
                   Flexible(
                     child: Text(
@@ -226,8 +228,11 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
           ),
           child: IconButton(
             padding: EdgeInsets.zero,
-            icon: Icon(Icons.arrow_back_rounded,
-                color: const Color(0xFF5269D8), size: AppSize.icon),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: const Color(0xFF5269D8),
+              size: AppSize.icon,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -239,12 +244,14 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
             color: const Color(0xFFFFF1C9),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Icon(Icons.auto_awesome_rounded,
-              color: const Color(0xFFB47A15), size: AppSize.icon),
+          child: Icon(
+            Icons.auto_awesome_rounded,
+            color: const Color(0xFFB47A15),
+            size: AppSize.icon,
+          ),
         ),
         SizedBox(width: AppSpace.s8),
-        Text('LearnAble',
-            style: AppText.subheading.c(const Color(0xFF4053B5))),
+        Text('LearnAble', style: AppText.subheading.c(const Color(0xFF4053B5))),
       ],
     );
   }
@@ -287,12 +294,12 @@ class _SubjectPickCard extends StatelessWidget {
             ),
             boxShadow: selected
                 ? [
-              BoxShadow(
-                color: a.withValues(alpha: 0.18),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
-              ),
-            ]
+                    BoxShadow(
+                      color: a.withValues(alpha: 0.18),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
+                    ),
+                  ]
                 : [],
           ),
           child: Stack(
@@ -313,14 +320,18 @@ class _SubjectPickCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(subject.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.label.c(Fg.ink)),
-                      Text(subject.meta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.caption.c(Fg.muted)),
+                      Text(
+                        subject.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.label.c(Fg.ink),
+                      ),
+                      Text(
+                        subject.meta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption.c(Fg.muted),
+                      ),
                     ],
                   ),
                 ],
@@ -342,8 +353,11 @@ class _SubjectPickCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(Icons.check_rounded,
-                        color: Colors.white, size: Sz.w(17)),
+                    child: Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: Sz.w(17),
+                    ),
                   ),
                 ),
             ],

@@ -34,8 +34,7 @@ class SubjectLibraryTab extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Explore subjects',
-                    style: AppText.title.c(Fg.ink)),
+                child: Text('Explore subjects', style: AppText.title.c(Fg.ink)),
               ),
               const ToolsChip(),
             ],
@@ -77,20 +76,23 @@ class SubjectLibraryTab extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
-                  child: Icon(Icons.auto_awesome_rounded,
-                      size: AppSize.iconLg,
-                      color: const Color(0xFFB47A15)),
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    size: AppSize.iconLg,
+                    color: const Color(0xFFB47A15),
+                  ),
                 ),
                 SizedBox(width: AppSpace.s10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Recommended next',
-                          style: AppText.label.c(Fg.ink)),
+                      Text('Recommended next', style: AppText.label.c(Fg.ink)),
                       SizedBox(height: AppSpace.s2),
-                      Text(rec.featuredLesson,
-                          style: AppText.caption.c(Fg.muted)),
+                      Text(
+                        rec.featuredLesson,
+                        style: AppText.caption.c(Fg.muted),
+                      ),
                     ],
                   ),
                 ),
@@ -135,11 +137,7 @@ class SubjectLibraryTab extends StatelessWidget {
                 // Quiz: subject ke naam se server sawal deta hai
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => ChapterScreen(
-                      subject: s,
-                    ),
-                  ),
+                  MaterialPageRoute(builder: (_) => ChapterScreen(subject: s)),
                 );
               },
             ),
@@ -185,8 +183,11 @@ class _SubjectRow extends StatelessWidget {
                   color: subject.bg,
                   borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
-                child: Icon(subject.icon,
-                    size: AppSize.iconLg, color: subject.accent),
+                child: Icon(
+                  subject.icon,
+                  size: AppSize.iconLg,
+                  color: subject.accent,
+                ),
               ),
               SizedBox(width: AppSpace.s12),
               Expanded(
@@ -196,16 +197,20 @@ class _SubjectRow extends StatelessWidget {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(subject.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.subheading.c(Fg.ink)),
+                          child: Text(
+                            subject.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.subheading.c(Fg.ink),
+                          ),
                         ),
                         if (isPick) ...[
                           SizedBox(width: AppSpace.s6),
-                          Icon(Icons.favorite_rounded,
-                              size: AppSize.iconXs,
-                              color: const Color(0xFFD45B70)),
+                          Icon(
+                            Icons.favorite_rounded,
+                            size: AppSize.iconXs,
+                            color: const Color(0xFFD45B70),
+                          ),
                         ],
                       ],
                     ),
@@ -246,12 +251,14 @@ class _Badge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (premium) ...[
-            Icon(Icons.workspace_premium_rounded,
-                size: AppSize.iconXs, color: fg),
+            Icon(
+              Icons.workspace_premium_rounded,
+              size: AppSize.iconXs,
+              color: fg,
+            ),
             SizedBox(width: AppSpace.s4),
           ],
-          Text(premium ? 'Premium' : 'Free',
-              style: AppText.captionBold.c(fg)),
+          Text(premium ? 'Premium' : 'Free', style: AppText.captionBold.c(fg)),
         ],
       ),
     );

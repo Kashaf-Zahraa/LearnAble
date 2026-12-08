@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../Widgets/app_sizes.dart';
@@ -12,6 +11,7 @@ import 'LearnerSettingsScreen.dart';
 import 'ChildHomeTab.dart';
 import 'SubjectLibraryTab.dart';
 import 'WelcomeScreen.dart';
+import 'LearnerLinkScreen.dart';
 
 // =============================================================
 // MAIN SHELL
@@ -20,10 +20,7 @@ import 'WelcomeScreen.dart';
 class MainShell extends StatefulWidget {
   final int initialIndex;
 
-  const MainShell({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const MainShell({super.key, this.initialIndex = 0});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -35,31 +32,15 @@ class _MainShellState extends State<MainShell> {
   bool _isLoggingOut = false;
 
   static const _items = [
-    _NavItem(
-      Icons.home_outlined,
-      Icons.home_rounded,
-      'Home',
-    ),
-    _NavItem(
-      Icons.menu_book_outlined,
-      Icons.menu_book_rounded,
-      'Learn',
-    ),
+    _NavItem(Icons.home_outlined, Icons.home_rounded, 'Home'),
+    _NavItem(Icons.menu_book_outlined, Icons.menu_book_rounded, 'Learn'),
     _NavItem(
       Icons.emoji_events_outlined,
       Icons.emoji_events_rounded,
       'Rewards',
     ),
-    _NavItem(
-      Icons.settings_outlined,
-      Icons.settings_rounded,
-      'Settings',
-    ),
-    _NavItem(
-      Icons.person_outline_rounded,
-      Icons.person_rounded,
-      'Profile',
-    ),
+    _NavItem(Icons.settings_outlined, Icons.settings_rounded, 'Settings'),
+    _NavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
   ];
 
   // =============================================================
@@ -89,10 +70,8 @@ class _MainShellState extends State<MainShell> {
       LearnerPreferences.current = const LearnerPreferences();
 
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const WelcomeScreen(),
-        ),
-            (route) => false,
+        MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+        (route) => false,
       );
     } catch (error) {
       if (!mounted) return;
@@ -148,10 +127,7 @@ class _MainShellState extends State<MainShell> {
       const LearnerSettingsScreen(),
 
       // PROFILE
-      _LearnerProfileTab(
-        onLogout: _logout,
-        isLoggingOut: _isLoggingOut,
-      ),
+      _LearnerProfileTab(onLogout: _logout, isLoggingOut: _isLoggingOut),
     ];
 
     return Scaffold(
@@ -161,14 +137,9 @@ class _MainShellState extends State<MainShell> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSize.maxWidth,
-            ),
+            constraints: const BoxConstraints(maxWidth: AppSize.maxWidth),
             child: SizedBox.expand(
-              child: KeyedSubtree(
-                key: ValueKey(_index),
-                child: pages[_index],
-              ),
+              child: KeyedSubtree(key: ValueKey(_index), child: pages[_index]),
             ),
           ),
         ),
@@ -242,16 +213,8 @@ class _LearnerProfileTab extends StatelessWidget {
                 child: Image.asset(
                   learner.avatarPath,
                   fit: BoxFit.contain,
-                  errorBuilder: (
-                      context,
-                      error,
-                      stackTrace,
-                      ) {
-                    return Icon(
-                      Icons.person_rounded,
-                      size: 65,
-                      color: Fg.blue,
-                    );
+                  errorBuilder: (context, error, stackTrace) {
+                    return Icon(Icons.person_rounded, size: 65, color: Fg.blue);
                   },
                 ),
               ),
@@ -261,9 +224,7 @@ class _LearnerProfileTab extends StatelessWidget {
 
             // LEARNER NAME
             Text(
-              learner.nickname.isNotEmpty
-                  ? learner.nickname
-                  : 'Learner',
+              learner.nickname.isNotEmpty ? learner.nickname : 'Learner',
               textAlign: TextAlign.center,
               style: AppText.titleLg.c(Fg.ink),
             ),
@@ -284,12 +245,8 @@ class _LearnerProfileTab extends StatelessWidget {
               padding: EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(
-                  AppRadius.sheet,
-                ),
-                border: Border.all(
-                  color: Fg.border,
-                ),
+                borderRadius: BorderRadius.circular(AppRadius.sheet),
+                border: Border.all(color: Fg.border),
               ),
               child: Column(
                 children: [
@@ -322,14 +279,37 @@ class _LearnerProfileTab extends StatelessWidget {
                   _ProfileDetailRow(
                     icon: Icons.menu_book_outlined,
                     label: 'Subjects',
-                    value:
-                    '${SubjectCatalog.selected.length} selected',
+                    value: '${SubjectCatalog.selected.length} selected',
                   ),
                 ],
               ),
             ),
 
             SizedBox(height: AppSpace.s24),
+
+            // CONNECT TO PARENT / TEACHER
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LearnerLinkScreen()),
+                ),
+                icon: const Icon(Icons.link_rounded),
+                label: const Text('Connect parent / teacher'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Fg.blue,
+                  side: BorderSide(color: Fg.blue.withValues(alpha: 0.35)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: AppSpace.s12),
+
+            // LOGOUT BUTTON
 
             // LOGOUT BUTTON
             SizedBox(
@@ -341,27 +321,21 @@ class _LearnerProfileTab extends StatelessWidget {
                   backgroundColor: const Color(0xFFD45B70),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppRadius.card,
-                    ),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                 ),
                 icon: isLoggingOut
                     ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-                    : const Icon(
-                  Icons.logout_rounded,
-                ),
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.logout_rounded),
                 label: Text(
-                  isLoggingOut
-                      ? 'Logging out...'
-                      : 'Logout',
+                  isLoggingOut ? 'Logging out...' : 'Logout',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -403,20 +377,11 @@ class _ProfileDetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: AppSize.icon,
-          color: Fg.blue,
-        ),
+        Icon(icon, size: AppSize.icon, color: Fg.blue),
 
         SizedBox(width: AppSpace.s14),
 
-        Expanded(
-          child: Text(
-            label,
-            style: AppText.body.c(Fg.muted),
-          ),
-        ),
+        Expanded(child: Text(label, style: AppText.body.c(Fg.muted))),
 
         Flexible(
           child: Text(
@@ -439,11 +404,7 @@ class _NavItem {
   final IconData activeIcon;
   final String label;
 
-  const _NavItem(
-      this.icon,
-      this.activeIcon,
-      this.label,
-      );
+  const _NavItem(this.icon, this.activeIcon, this.label);
 }
 
 // =============================================================
@@ -466,15 +427,10 @@ class _BottomNav extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: const Border(
-          top: BorderSide(
-            color: Fg.border,
-          ),
-        ),
+        border: Border(top: BorderSide(color: Fg.border)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF22466A)
-                .withValues(alpha: 0.08),
+            color: const Color(0xFF22466A).withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -485,9 +441,7 @@ class _BottomNav extends StatelessWidget {
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSize.maxWidth,
-            ),
+            constraints: const BoxConstraints(maxWidth: AppSize.maxWidth),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpace.s8,
@@ -535,32 +489,20 @@ class _NavButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(
-          AppRadius.card,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(
-            milliseconds: 180,
-          ),
-          padding: EdgeInsets.symmetric(
-            vertical: AppSpace.s8,
-          ),
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
           decoration: BoxDecoration(
-            color: selected
-                ? Fg.tint
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(
-              AppRadius.card,
-            ),
+            color: selected ? Fg.tint : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                selected
-                    ? item.activeIcon
-                    : item.icon,
+                selected ? item.activeIcon : item.icon,
                 size: AppSize.iconLg,
                 color: color,
               ),
@@ -570,9 +512,7 @@ class _NavButton extends StatelessWidget {
               Text(
                 item.label,
                 style: AppText.captionBold.copyWith(
-                  fontWeight: selected
-                      ? FontWeight.w800
-                      : FontWeight.w600,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                   color: color,
                 ),
               ),
@@ -609,25 +549,15 @@ class _ComingSoon extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const LumiFace(
-              size: 90,
-              color: Colors.white,
-            ),
+            const LumiFace(size: 90, color: Colors.white),
 
             SizedBox(height: AppSpace.s16),
 
-            Icon(
-              icon,
-              size: AppSize.iconXl,
-              color: Fg.btn,
-            ),
+            Icon(icon, size: AppSize.iconXl, color: Fg.btn),
 
             SizedBox(height: AppSpace.s8),
 
-            Text(
-              title,
-              style: AppText.titleLg.c(Fg.ink),
-            ),
+            Text(title, style: AppText.titleLg.c(Fg.ink)),
 
             SizedBox(height: AppSpace.s6),
 
@@ -641,13 +571,8 @@ class _ComingSoon extends StatelessWidget {
 
             OutlinedButton.icon(
               onPressed: onHome,
-              icon: Icon(
-                Icons.home_rounded,
-                size: AppSize.iconSm,
-              ),
-              label: const Text(
-                'Back to Home',
-              ),
+              icon: Icon(Icons.home_rounded, size: AppSize.iconSm),
+              label: const Text('Back to Home'),
             ),
           ],
         ),

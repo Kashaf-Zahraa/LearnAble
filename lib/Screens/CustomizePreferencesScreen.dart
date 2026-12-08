@@ -20,8 +20,7 @@ class CustomizePreferencesScreen extends StatefulWidget {
 
 class _CustomizePreferencesScreenState
     extends State<CustomizePreferencesScreen> {
-  late LearnerPreferences _p =
-  LearnerPreferences.forProfile(widget.profile);
+  late LearnerPreferences _p = LearnerPreferences.forProfile(widget.profile);
 
   bool _saving = false;
 
@@ -40,9 +39,7 @@ class _CustomizePreferencesScreenState
     if (!mounted) return;
 
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PreviewSettingsScreen(preferences: _p),
-      ),
+      MaterialPageRoute(builder: (_) => PreviewSettingsScreen(preferences: _p)),
     );
   }
 
@@ -51,18 +48,19 @@ class _CustomizePreferencesScreenState
   // ============================================================
 
   Future<String?> _pick(
-      String title,
-      List<String> options,
-      String selected,
-      Color accent,
-      ) {
+    String title,
+    List<String> options,
+    String selected,
+    Color accent,
+  ) {
     return showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
-        borderRadius:
-        BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -88,8 +86,7 @@ class _CustomizePreferencesScreenState
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         onTap: () => Navigator.of(sheetContext).pop(o),
                         child: Container(
-                          constraints:
-                          BoxConstraints(minHeight: Sz.w(48)),
+                          constraints: BoxConstraints(minHeight: Sz.w(48)),
                           padding: EdgeInsets.symmetric(
                             horizontal: AppSpace.s16,
                             vertical: AppSpace.s12,
@@ -98,8 +95,7 @@ class _CustomizePreferencesScreenState
                             color: o == selected
                                 ? accent.withValues(alpha: 0.12)
                                 : Fg.chipBg,
-                            borderRadius:
-                            BorderRadius.circular(AppRadius.md),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                             border: Border.all(
                               color: o == selected ? accent : Fg.border,
                               width: o == selected ? 2 : 1,
@@ -109,8 +105,11 @@ class _CustomizePreferencesScreenState
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (o == selected) ...[
-                                Icon(Icons.check_rounded,
-                                    size: AppSize.iconSm, color: accent),
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: AppSize.iconSm,
+                                  color: accent,
+                                ),
                                 SizedBox(width: AppSpace.s6),
                               ],
                               Text(o, style: AppText.label.c(Fg.ink)),
@@ -129,12 +128,12 @@ class _CustomizePreferencesScreenState
   }
 
   Future<void> _choose(
-      String title,
-      List<String> options,
-      String current,
-      Color accent,
-      void Function(String) apply,
-      ) async {
+    String title,
+    List<String> options,
+    String current,
+    Color accent,
+    void Function(String) apply,
+  ) async {
     final v = await _pick(title, options, current, accent);
     if (!mounted) return;
     if (v != null) setState(() => apply(v));
@@ -202,12 +201,18 @@ class _CustomizePreferencesScreenState
               SizedBox(height: AppSpace.s6),
               Center(
                 child: TextButton.icon(
-                  onPressed: () => setState(() => _p =
-                      LearnerPreferences.forProfile(widget.profile)),
-                  icon: Icon(Icons.refresh_rounded,
-                      size: AppSize.iconSm, color: Fg.blue),
-                  label: Text('Reset to suggested',
-                      style: AppText.captionBold.c(Fg.blue)),
+                  onPressed: () => setState(
+                    () => _p = LearnerPreferences.forProfile(widget.profile),
+                  ),
+                  icon: Icon(
+                    Icons.refresh_rounded,
+                    size: AppSize.iconSm,
+                    color: Fg.blue,
+                  ),
+                  label: Text(
+                    'Reset to suggested',
+                    style: AppText.captionBold.c(Fg.blue),
+                  ),
                 ),
               ),
               SizedBox(height: AppSpace.s6),
@@ -232,8 +237,11 @@ class _CustomizePreferencesScreenState
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.lock_outline_rounded,
-                      size: AppSize.iconXs, color: const Color(0xFF55916D)),
+                  Icon(
+                    Icons.lock_outline_rounded,
+                    size: AppSize.iconXs,
+                    color: const Color(0xFF55916D),
+                  ),
                   SizedBox(width: AppSpace.s4),
                   Flexible(
                     child: Text(
@@ -267,8 +275,11 @@ class _CustomizePreferencesScreenState
           ),
           child: IconButton(
             padding: EdgeInsets.zero,
-            icon: Icon(Icons.arrow_back_rounded,
-                color: const Color(0xFF5269D8), size: AppSize.icon),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: const Color(0xFF5269D8),
+              size: AppSize.icon,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -280,12 +291,14 @@ class _CustomizePreferencesScreenState
             color: const Color(0xFFFFF1C9),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Icon(Icons.auto_awesome_rounded,
-              color: const Color(0xFFB47A15), size: AppSize.icon),
+          child: Icon(
+            Icons.auto_awesome_rounded,
+            color: const Color(0xFFB47A15),
+            size: AppSize.icon,
+          ),
         ),
         SizedBox(width: AppSpace.s8),
-        Text('LearnAble',
-            style: AppText.subheading.c(const Color(0xFF4053B5))),
+        Text('LearnAble', style: AppText.subheading.c(const Color(0xFF4053B5))),
       ],
     );
   }
@@ -330,8 +343,7 @@ class _CustomizePreferencesScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Live preview',
-                    style: AppText.captionBold.c(pal.muted)),
+                Text('Live preview', style: AppText.captionBold.c(pal.muted)),
                 SizedBox(height: AppSpace.s2),
                 Text(
                   'Learning should feel comfortable.',
@@ -368,8 +380,13 @@ class _CustomizePreferencesScreenState
         accent: yellowA,
         title: 'Text size',
         value: _p.textSize,
-        onTap: () => _choose('Text size', LearnerPreferences.textSizes,
-            _p.textSize, yellowA, (v) => _p = _p.copyWith(textSize: v)),
+        onTap: () => _choose(
+          'Text size',
+          LearnerPreferences.textSizes,
+          _p.textSize,
+          yellowA,
+          (v) => _p = _p.copyWith(textSize: v),
+        ),
       ),
       _SettingRow(
         icon: Icons.contrast_rounded,
@@ -377,8 +394,13 @@ class _CustomizePreferencesScreenState
         accent: purpleA,
         title: 'Contrast',
         value: _p.contrast,
-        onTap: () => _choose('Contrast', LearnerPreferences.contrasts,
-            _p.contrast, purpleA, (v) => _p = _p.copyWith(contrast: v)),
+        onTap: () => _choose(
+          'Contrast',
+          LearnerPreferences.contrasts,
+          _p.contrast,
+          purpleA,
+          (v) => _p = _p.copyWith(contrast: v),
+        ),
       ),
       _SettingRow(
         icon: Icons.record_voice_over_rounded,
@@ -388,8 +410,7 @@ class _CustomizePreferencesScreenState
         value: _p.narration ? 'On' : 'Off',
         isSwitch: true,
         switchValue: _p.narration,
-        onTap: () =>
-            setState(() => _p = _p.copyWith(narration: !_p.narration)),
+        onTap: () => setState(() => _p = _p.copyWith(narration: !_p.narration)),
       ),
       _SettingRow(
         icon: Icons.closed_caption_rounded,
@@ -397,8 +418,13 @@ class _CustomizePreferencesScreenState
         accent: greenA,
         title: 'Captions',
         value: _p.captions,
-        onTap: () => _choose('Captions', LearnerPreferences.captionOptions,
-            _p.captions, greenA, (v) => _p = _p.copyWith(captions: v)),
+        onTap: () => _choose(
+          'Captions',
+          LearnerPreferences.captionOptions,
+          _p.captions,
+          greenA,
+          (v) => _p = _p.copyWith(captions: v),
+        ),
       ),
       _SettingRow(
         icon: Icons.sign_language_rounded,
@@ -407,11 +433,12 @@ class _CustomizePreferencesScreenState
         title: 'Sign-language inset',
         value: _p.signLanguage,
         onTap: () => _choose(
-            'Sign-language inset',
-            LearnerPreferences.signOptions,
-            _p.signLanguage,
-            pinkA,
-                (v) => _p = _p.copyWith(signLanguage: v)),
+          'Sign-language inset',
+          LearnerPreferences.signOptions,
+          _p.signLanguage,
+          pinkA,
+          (v) => _p = _p.copyWith(signLanguage: v),
+        ),
       ),
     ]);
   }
@@ -431,8 +458,8 @@ class _CustomizePreferencesScreenState
         value: _p.reducedMotion ? 'On' : 'Off',
         isSwitch: true,
         switchValue: _p.reducedMotion,
-        onTap: () => setState(
-                () => _p = _p.copyWith(reducedMotion: !_p.reducedMotion)),
+        onTap: () =>
+            setState(() => _p = _p.copyWith(reducedMotion: !_p.reducedMotion)),
       ),
       _SettingRow(
         icon: Icons.speed_rounded,
@@ -440,8 +467,13 @@ class _CustomizePreferencesScreenState
         accent: yellowA,
         title: 'Reading pace',
         value: _p.pace,
-        onTap: () => _choose('Reading pace', LearnerPreferences.paces,
-            _p.pace, yellowA, (v) => _p = _p.copyWith(pace: v)),
+        onTap: () => _choose(
+          'Reading pace',
+          LearnerPreferences.paces,
+          _p.pace,
+          yellowA,
+          (v) => _p = _p.copyWith(pace: v),
+        ),
       ),
       _SettingRow(
         icon: Icons.checklist_rounded,
@@ -450,11 +482,12 @@ class _CustomizePreferencesScreenState
         title: 'Simplified text',
         value: _p.simplified,
         onTap: () => _choose(
-            'Simplified text',
-            LearnerPreferences.simplifiedOptions,
-            _p.simplified,
-            blueA,
-                (v) => _p = _p.copyWith(simplified: v)),
+          'Simplified text',
+          LearnerPreferences.simplifiedOptions,
+          _p.simplified,
+          blueA,
+          (v) => _p = _p.copyWith(simplified: v),
+        ),
       ),
       _SettingRow(
         icon: Icons.timer_outlined,
@@ -462,8 +495,13 @@ class _CustomizePreferencesScreenState
         accent: pinkA,
         title: 'Focus timer',
         value: _p.focusTimer,
-        onTap: () => _choose('Focus timer', LearnerPreferences.timers,
-            _p.focusTimer, pinkA, (v) => _p = _p.copyWith(focusTimer: v)),
+        onTap: () => _choose(
+          'Focus timer',
+          LearnerPreferences.timers,
+          _p.focusTimer,
+          pinkA,
+          (v) => _p = _p.copyWith(focusTimer: v),
+        ),
       ),
     ]);
   }
@@ -477,14 +515,20 @@ class _CustomizePreferencesScreenState
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(
-                AppSpace.s14, AppSpace.s8, AppSpace.s14, AppSpace.s4),
+              AppSpace.s14,
+              AppSpace.s8,
+              AppSpace.s14,
+              AppSpace.s4,
+            ),
             child: Row(
               children: [
                 Container(
                   width: Sz.w(8),
                   height: Sz.w(8),
-                  decoration:
-                  BoxDecoration(color: accent, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 SizedBox(width: AppSpace.s6),
                 Text(title, style: AppText.captionBold.c(accent)),
@@ -564,12 +608,12 @@ class _SettingRow extends StatelessWidget {
                   value: switchValue,
                   onChanged: (_) => onTap(),
                   thumbColor: const WidgetStatePropertyAll(Colors.white),
-                  trackOutlineColor:
-                  const WidgetStatePropertyAll(Colors.transparent),
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
                   trackColor: WidgetStateProperty.resolveWith(
-                        (s) => s.contains(WidgetState.selected)
-                        ? accent
-                        : Fg.border,
+                    (s) =>
+                        s.contains(WidgetState.selected) ? accent : Fg.border,
                   ),
                 ),
               ] else
@@ -587,8 +631,11 @@ class _SettingRow extends StatelessWidget {
                     children: [
                       Text(value, style: AppText.captionBold.c(accent)),
                       SizedBox(width: AppSpace.s2),
-                      Icon(Icons.keyboard_arrow_down_rounded,
-                          size: AppSize.iconSm, color: accent),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: AppSize.iconSm,
+                        color: accent,
+                      ),
                     ],
                   ),
                 ),

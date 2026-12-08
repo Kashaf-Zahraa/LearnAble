@@ -29,7 +29,7 @@ class HomeScreen extends StatelessWidget {
               if (!context.mounted) return;
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const WelcomeScreen()),
-                    (route) => false,
+                (route) => false,
               );
             },
           ),
@@ -43,8 +43,10 @@ class HomeScreen extends StatelessWidget {
             children: [
               LumiMascot(size: AppSize.mascot),
               SizedBox(height: AppSpace.s24),
-              Text('Hello, ${user?.displayName ?? 'Grown-up'}!',
-                  style: AppText.title.c(Fg.ink)),
+              Text(
+                'Hello, ${user?.displayName ?? 'Grown-up'}!',
+                style: AppText.title.c(Fg.ink),
+              ),
               SizedBox(height: AppSpace.s6),
               Text(user?.email ?? '', style: AppText.body.c(Fg.muted)),
             ],

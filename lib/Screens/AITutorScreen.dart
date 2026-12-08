@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../Models/subject.dart';
@@ -23,11 +22,9 @@ class AITutorScreen extends StatefulWidget {
 }
 
 class _AITutorScreenState extends State<AITutorScreen> {
-  final TextEditingController _controller =
-  TextEditingController();
+  final TextEditingController _controller = TextEditingController();
 
-  final ScrollController _scrollController =
-  ScrollController();
+  final ScrollController _scrollController = ScrollController();
 
   final List<Map<String, dynamic>> _messages = [];
 
@@ -71,9 +68,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
         return;
       }
 
-      _scrollController.jumpTo(
-        _scrollController.position.maxScrollExtent,
-      );
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
     });
   }
 
@@ -113,10 +108,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
       _error = null;
 
       // Display the learner's question immediately.
-      _messages.add({
-        'role': 'user',
-        'content': question,
-      });
+      _messages.add({'role': 'user', 'content': question});
 
       _controller.clear();
     });
@@ -137,7 +129,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
         // already near the bottom of the conversation.
         final shouldScroll =
             !_scrollController.hasClients ||
-                _scrollController.position.extentAfter < 100;
+            _scrollController.position.extentAfter < 100;
 
         if (type == 'token') {
           final token = event['token']?.toString() ?? '';
@@ -159,8 +151,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
               });
             } else {
               // Update the same message bubble.
-              _messages.last['content'] =
-                  answerBuffer.toString();
+              _messages.last['content'] = answerBuffer.toString();
             }
           });
 
@@ -169,9 +160,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
           }
         } else if (type == 'done') {
           // Use the final answer returned by the backend.
-          final answer =
-              event['answer']?.toString() ??
-                  answerBuffer.toString();
+          final answer = event['answer']?.toString() ?? answerBuffer.toString();
 
           setState(() {
             _chatId = event['chat_id']?.toString();
@@ -179,10 +168,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
             if (_hasReceivedToken) {
               _messages.last['content'] = answer;
             } else {
-              _messages.add({
-                'role': 'assistant',
-                'content': answer,
-              });
+              _messages.add({'role': 'assistant', 'content': answer});
             }
 
             _hasReceivedToken = false;
@@ -207,10 +193,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
       setState(() {
         // Remove the unsuccessful question and any
         // incomplete assistant response.
-        _messages.removeRange(
-          originalMessageCount,
-          _messages.length,
-        );
+        _messages.removeRange(originalMessageCount, _messages.length);
 
         // Restore the question so the learner can retry.
         _controller.text = question;
@@ -253,9 +236,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
     });
 
     try {
-      final chats = await ApiService.getLessonChats(
-        widget.lessonId,
-      );
+      final chats = await ApiService.getLessonChats(widget.lessonId);
 
       if (!mounted) return;
 
@@ -265,8 +246,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
         builder: (sheetContext) {
           return SafeArea(
             child: SizedBox(
-              height:
-              MediaQuery.sizeOf(sheetContext).height * 0.55,
+              height: MediaQuery.sizeOf(sheetContext).height * 0.55,
               child: Column(
                 children: [
                   Padding(
@@ -280,58 +260,55 @@ class _AITutorScreenState extends State<AITutorScreen> {
                   Expanded(
                     child: chats.isEmpty
                         ? const Center(
-                      child: Text(
-                        'No previous conversations yet.',
-                      ),
-                    )
+                            child: Text('No previous conversations yet.'),
+                          )
                         : ListView.builder(
-                      itemCount: chats.length,
-                      itemBuilder: (_, index) {
-                        final chat = chats[index];
+                            itemCount: chats.length,
+                            itemBuilder: (_, index) {
+                              final chat = chats[index];
 
-                        final date = DateTime.tryParse(
-                          chat['created_at']?.toString() ??
-                              '',
-                        )?.toLocal();
+                              final date = DateTime.tryParse(
+                                chat['created_at']?.toString() ?? '',
+                              )?.toLocal();
 
-                        final dateText = date == null
-                            ? 'Saved conversation'
-                            : '${date.day}/${date.month}/${date.year} '
-                            '${date.hour.toString().padLeft(2, '0')}:'
-                            '${date.minute.toString().padLeft(2, '0')}';
+                              final dateText = date == null
+                                  ? 'Saved conversation'
+                                  : '${date.day}/${date.month}/${date.year} '
+                                        '${date.hour.toString().padLeft(2, '0')}:'
+                                        '${date.minute.toString().padLeft(2, '0')}';
 
-                        return ListTile(
-                          leading: Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            color: widget.subject.accent,
+                              return ListTile(
+                                leading: Icon(
+                                  Icons.chat_bubble_outline_rounded,
+                                  color: widget.subject.accent,
+                                ),
+
+                                title: Text(
+                                  chat['title']?.toString() ??
+                                      'Conversation ${chats.length - index}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.label.c(Fg.ink),
+                                ),
+
+                                subtitle: Text(
+                                  '$dateText · '
+                                  '${chat['message_count'] ?? 0} messages',
+                                ),
+
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
+                                ),
+
+                                onTap: () {
+                                  Navigator.pop(
+                                    sheetContext,
+                                    chat['chat_id'].toString(),
+                                  );
+                                },
+                              );
+                            },
                           ),
-
-                          title: Text(
-                            chat['title']?.toString() ??
-                                'Conversation ${chats.length - index}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.label.c(Fg.ink),
-                          ),
-
-                          subtitle: Text(
-                            '$dateText · '
-                                '${chat['message_count'] ?? 0} messages',
-                          ),
-
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                          ),
-
-                          onTap: () {
-                            Navigator.pop(
-                              sheetContext,
-                              chat['chat_id'].toString(),
-                            );
-                          },
-                        );
-                      },
-                    ),
                   ),
                 ],
               ),
@@ -343,9 +320,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
       if (!mounted) return;
 
       if (selectedChat != null) {
-        final messages = await ApiService.getChatMessages(
-          selectedChat,
-        );
+        final messages = await ApiService.getChatMessages(selectedChat);
 
         if (!mounted) return;
 
@@ -398,10 +373,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppHeader(
-                    title: 'Ask Lumi',
-                    subtitle: widget.lessonTitle,
-                  ),
+                  AppHeader(title: 'Ask Lumi', subtitle: widget.lessonTitle),
 
                   SizedBox(height: AppSpace.s12),
 
@@ -409,14 +381,12 @@ class _AITutorScreenState extends State<AITutorScreen> {
 
                   SizedBox(height: AppSpace.s8),
 
-                  const Divider(color: Fg.border),
+                  Divider(color: Fg.border),
 
                   Expanded(
                     child: ListView(
                       controller: _scrollController,
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppSpace.s12,
-                      ),
+                      padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
                       children: [
                         if (_messages.isEmpty && !_isSending) ...[
                           _buildWelcomeCard(),
@@ -438,8 +408,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
                         if (_isLoadingHistory) ...[
                           const Center(
                             child: CircularProgressIndicator(
-                              semanticsLabel:
-                              'Loading conversation history',
+                              semanticsLabel: 'Loading conversation history',
                             ),
                           ),
                           SizedBox(height: AppSpace.s12),
@@ -453,7 +422,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
                     ),
                   ),
 
-                  const Divider(color: Fg.border),
+                  Divider(color: Fg.border),
 
                   SizedBox(height: AppSpace.s8),
 
@@ -463,7 +432,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
 
                   Text(
                     'Lumi answers using your lesson content. '
-                        'AI can sometimes make mistakes.',
+                    'AI can sometimes make mistakes.',
                     textAlign: TextAlign.center,
                     style: AppText.caption.c(Fg.muted),
                   ),
@@ -507,10 +476,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
   // LUMI ROBOT
   // ============================================================
 
-  Widget _buildRobot({
-    required double size,
-    required double fallbackSize,
-  }) {
+  Widget _buildRobot({required double size, required double fallbackSize}) {
     return Image.asset(
       'assets/pngs/lumi_robot.png',
       width: Sz.w(size),
@@ -532,19 +498,14 @@ class _AITutorScreenState extends State<AITutorScreen> {
       padding: EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: widget.subject.bg,
-        borderRadius: BorderRadius.circular(
-          AppRadius.sheet,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
         border: Border.all(
           color: widget.subject.accent.withValues(alpha: 0.20),
         ),
       ),
       child: Column(
         children: [
-          _buildRobot(
-            size: 160,
-            fallbackSize: 100,
-          ),
+          _buildRobot(size: 160, fallbackSize: 100),
 
           SizedBox(height: AppSpace.s8),
 
@@ -558,7 +519,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
 
           Text(
             "I'm Lumi, your learning buddy. "
-                'Ask me anything about ${widget.lessonTitle}!',
+            'Ask me anything about ${widget.lessonTitle}!',
             textAlign: TextAlign.center,
             style: AppText.body.c(Fg.ink),
           ),
@@ -582,10 +543,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!isUser) ...[
-          _buildRobot(
-            size: 40,
-            fallbackSize: 36,
-          ),
+          _buildRobot(size: 40, fallbackSize: 36),
 
           SizedBox(width: AppSpace.s8),
         ],
@@ -595,21 +553,15 @@ class _AITutorScreenState extends State<AITutorScreen> {
             padding: EdgeInsets.all(AppSpace.s14),
             decoration: BoxDecoration(
               color: isUser ? Fg.btn : Colors.white,
-              borderRadius: BorderRadius.circular(
-                AppRadius.card,
-              ),
-              border: Border.all(
-                color: isUser ? Fg.btn : Fg.border,
-              ),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(color: isUser ? Fg.btn : Fg.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   isUser ? 'You' : 'Lumi',
-                  style: AppText.captionBold.c(
-                    isUser ? Colors.white : Fg.blue,
-                  ),
+                  style: AppText.captionBold.c(isUser ? Colors.white : Fg.blue),
                 ),
 
                 SizedBox(height: AppSpace.s6),
@@ -638,10 +590,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildRobot(
-          size: 40,
-          fallbackSize: 36,
-        ),
+        _buildRobot(size: 40, fallbackSize: 36),
 
         SizedBox(width: AppSpace.s8),
 
@@ -654,7 +603,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
                 SizedBox(
                   width: Sz.w(24),
                   height: Sz.w(24),
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: Fg.btn,
                     semanticsLabel: 'Lumi is preparing an answer',
@@ -666,7 +615,7 @@ class _AITutorScreenState extends State<AITutorScreen> {
                 Expanded(
                   child: Text(
                     'Lumi is thinking...\n'
-                        'This may take a little while.',
+                    'This may take a little while.',
                     style: AppText.body.c(Fg.muted),
                   ),
                 ),
@@ -687,16 +636,9 @@ class _AITutorScreenState extends State<AITutorScreen> {
       padding: EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: const Color(0xFFFFEEEE),
-        borderRadius: BorderRadius.circular(
-          AppRadius.card,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
-      child: Text(
-        _error!,
-        style: AppText.body.c(
-          const Color(0xFF9B2525),
-        ),
-      ),
+      child: Text(_error!, style: AppText.body.c(const Color(0xFF9B2525))),
     );
   }
 

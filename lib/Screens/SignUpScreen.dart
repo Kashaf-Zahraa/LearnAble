@@ -16,11 +16,7 @@ class SignUpScreen extends StatefulWidget {
   /// Sign up ke baad kaun si screen khule. null ho to grown-up HomeScreen.
   final WidgetBuilder? nextBuilder;
 
-  const SignUpScreen({
-    super.key,
-    this.role = 'parent',
-    this.nextBuilder,
-  });
+  const SignUpScreen({super.key, this.role = 'parent', this.nextBuilder});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -69,12 +65,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
       final next = widget.nextBuilder;
       if (next != null) {
-        Navigator.of(context)
-            .pushReplacement(MaterialPageRoute(builder: next));
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: next));
       } else {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const HomeScreen()),
-              (route) => false,
+          (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -91,7 +86,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void _showError(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), backgroundColor: Colors.red.shade700));
+      SnackBar(content: Text(msg), backgroundColor: Colors.red.shade700),
+    );
   }
 
   @override
@@ -116,7 +112,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               controller: _name,
               icon: Icons.person_outline,
               validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Naam likhein' : null,
+                  (v == null || v.trim().isEmpty) ? 'Naam likhein' : null,
             ),
             SizedBox(height: AppSpace.s14),
             AppTextField(
@@ -126,8 +122,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
               keyboardType: TextInputType.emailAddress,
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Email likhein';
-                final ok =
-                RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
+                final ok = RegExp(
+                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                ).hasMatch(v.trim());
                 return ok ? null : 'Sahi email likhein';
               },
             ),
@@ -148,26 +145,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
               icon: Icons.lock_outline,
               obscure: true,
               validator: (v) =>
-              v != _password.text ? 'Passwords match nahi karte' : null,
+                  v != _password.text ? 'Passwords match nahi karte' : null,
             ),
             SizedBox(height: AppSpace.s24),
             PrimaryButton(
-                label: 'Sign up', loading: _loading, onPressed: _submit),
+              label: 'Sign up',
+              loading: _loading,
+              onPressed: _submit,
+            ),
             SizedBox(height: AppSpace.s8),
             Center(
               child: TextButton(
                 onPressed: _loading
                     ? null
                     : () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => LoginScreen(
-                      role: widget.role,
-                      nextBuilder: widget.nextBuilder,
-                    ),
-                  ),
+                        MaterialPageRoute(
+                          builder: (_) => LoginScreen(
+                            role: widget.role,
+                            nextBuilder: widget.nextBuilder,
+                          ),
+                        ),
+                      ),
+                child: Text(
+                  'I already have an account',
+                  style: AppText.label.c(Fg.blue),
                 ),
-                child: Text('I already have an account',
-                    style: AppText.label.c(Fg.blue)),
               ),
             ),
           ],

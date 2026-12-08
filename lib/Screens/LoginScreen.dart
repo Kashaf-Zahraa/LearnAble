@@ -9,7 +9,8 @@ import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
 import 'CreateLearnerProfileScreen.dart';
-import 'HomeScreen.dart';
+import 'ParentDashboardScreen.dart';
+import 'TeacherDashboardScreen.dart';
 import 'MainShell.dart';
 import 'SignUpScreen.dart';
 
@@ -20,11 +21,7 @@ class LoginScreen extends StatefulWidget {
   /// Naye learner (jis ki profile abhi nahi bani) ke liye agli screen.
   final WidgetBuilder? nextBuilder;
 
-  const LoginScreen({
-    super.key,
-    this.role = 'parent',
-    this.nextBuilder,
-  });
+  const LoginScreen({super.key, this.role = 'parent', this.nextBuilder});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -50,8 +47,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      final user =
-      await _auth.login(email: _email.text, password: _password.text);
+      final user = await _auth.login(
+        email: _email.text,
+        password: _password.text,
+      );
 
       final dn = user?.displayName?.trim() ?? '';
       final name = dn.isNotEmpty ? dn : _email.text.trim().split('@').first;
@@ -73,15 +72,23 @@ class _LoginScreenState extends State<LoginScreen> {
         await _openLearner();
       } else {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(
+            builder: (_) => role == 'teacher'
+                ? const TeacherDashboardScreen()
+                : const ParentDashboardScreen(),
+          ),
               (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
+      //_showMsg(AuthService.errorMessage(e), error: true);
+      debugPrint('LOGIN FIREBASE ERROR CODE: ${e.code}');
+      debugPrint('LOGIN FIREBASE ERROR MESSAGE: ${e.message}');
+
       _showMsg(AuthService.errorMessage(e), error: true);
     } catch (e) {
       debugPrint('LOGIN ERROR: $e');
-      _showMsg('Kuch ghalat ho gaya. Dobara try karein.', error: true);
+      _showMsg('Something went wrong. PLease try again', error: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -100,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
           age: (p['age'] as int?) ?? 9,
           grade: (p['grade'] as String?) ?? 'Grade 4',
           avatarPath:
-          (p['avatar'] as String?) ?? 'assets/pngs/avatars/avatar_1.png',
+              (p['avatar'] as String?) ?? 'assets/pngs/avatars/avatar_1.png',
         );
         try {
           SubjectCatalog.selected = (await ApiService.getSubjects()).toSet();
@@ -117,17 +124,17 @@ class _LoginScreenState extends State<LoginScreen> {
     if (hasProfile) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainShell()),
-            (route) => false,
+        (route) => false,
       );
     } else if (widget.nextBuilder != null) {
-      Navigator.of(context)
-          .pushReplacement(MaterialPageRoute(builder: widget.nextBuilder!));
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: widget.nextBuilder!));
     } else {
       // Learner account hai lekin profile abhi nahi bani
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-            builder: (_) => const CreateLearnerProfileScreen()),
-            (route) => false,
+        MaterialPageRoute(builder: (_) => const CreateLearnerProfileScreen()),
+        (route) => false,
       );
     }
   }
@@ -135,8 +142,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _forgotPassword() async {
     final email = _email.text.trim();
     if (email.isEmpty) {
-      _showMsg('Pehle email likhein, phir "Forgot password" dabayein.',
-          error: true);
+      _showMsg(
+        'Pehle email likhein, phir "Forgot password" dabayein.',
+        error: true,
+      );
       return;
     }
     try {
@@ -149,10 +158,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _showMsg(String msg, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      backgroundColor: error ? Colors.red.shade700 : AppColors.green,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: error ? Colors.red.shade700 : AppColors.green,
+      ),
+    );
   }
 
   @override
@@ -176,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
               icon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Email likhein' : null,
+                  (v == null || v.trim().isEmpty) ? 'Email likhein' : null,
             ),
             SizedBox(height: AppSpace.s14),
             AppTextField(
@@ -185,34 +196,41 @@ class _LoginScreenState extends State<LoginScreen> {
               icon: Icons.lock_outline,
               obscure: true,
               validator: (v) =>
-              (v == null || v.isEmpty) ? 'Password likhein' : null,
+                  (v == null || v.isEmpty) ? 'Password likhein' : null,
             ),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _forgotPassword,
-                child: Text('Forgot password?',
-                    style: AppText.label.c(Fg.blue)),
+                child: Text(
+                  'Forgot password?',
+                  style: AppText.label.c(Fg.blue),
+                ),
               ),
             ),
             SizedBox(height: AppSpace.s8),
             PrimaryButton(
-                label: 'Log in', loading: _loading, onPressed: _submit),
+              label: 'Log in',
+              loading: _loading,
+              onPressed: _submit,
+            ),
             SizedBox(height: AppSpace.s8),
             Center(
               child: TextButton(
                 onPressed: _loading
                     ? null
                     : () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => SignUpScreen(
-                      role: widget.role,
-                      nextBuilder: widget.nextBuilder,
-                    ),
-                  ),
+                        MaterialPageRoute(
+                          builder: (_) => SignUpScreen(
+                            role: widget.role,
+                            nextBuilder: widget.nextBuilder,
+                          ),
+                        ),
+                      ),
+                child: Text(
+                  'New here? Create an account',
+                  style: AppText.label.c(Fg.blue),
                 ),
-                child: Text('New here? Create an account',
-                    style: AppText.label.c(Fg.blue)),
               ),
             ),
           ],

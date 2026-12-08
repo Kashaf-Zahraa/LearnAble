@@ -81,38 +81,53 @@ class AppSize {
 /// Weights yahan ek jagah hain: Figma se match na ho to sirf yahan badlo.
 class AppText {
   static TextStyle get display => TextStyle(
-      fontSize: Sz.sp(42), fontWeight: FontWeight.w800, letterSpacing: 0.5);
+    fontSize: Sz.sp(42),
+    fontWeight: FontWeight.w800,
+    letterSpacing: 0.5,
+  );
 
   static TextStyle get titleLg =>
       TextStyle(fontSize: Sz.sp(26), fontWeight: FontWeight.w800);
 
   /// Screen header title (Figma: 22 / 30)
   static TextStyle get title => TextStyle(
-      fontSize: Sz.sp(22), height: 30 / 22, fontWeight: FontWeight.w800);
+    fontSize: Sz.sp(22),
+    height: 30 / 22,
+    fontWeight: FontWeight.w800,
+  );
 
   static TextStyle get heading =>
       TextStyle(fontSize: Sz.sp(18), fontWeight: FontWeight.w700);
 
-  static TextStyle get subheading => TextStyle(
-      fontSize: Sz.sp(15), height: 1.35, fontWeight: FontWeight.w700);
+  static TextStyle get subheading =>
+      TextStyle(fontSize: Sz.sp(15), height: 1.35, fontWeight: FontWeight.w700);
 
-  static TextStyle get label => TextStyle(
-      fontSize: Sz.sp(14), height: 1.35, fontWeight: FontWeight.w700);
+  static TextStyle get label =>
+      TextStyle(fontSize: Sz.sp(14), height: 1.35, fontWeight: FontWeight.w700);
 
-  static TextStyle get body => TextStyle(
-      fontSize: Sz.sp(13), height: 1.4, fontWeight: FontWeight.w400);
+  static TextStyle get body =>
+      TextStyle(fontSize: Sz.sp(13), height: 1.4, fontWeight: FontWeight.w400);
 
   static TextStyle get bodySm => TextStyle(
-      fontSize: Sz.sp(12), height: 16 / 12, fontWeight: FontWeight.w400);
+    fontSize: Sz.sp(12),
+    height: 16 / 12,
+    fontWeight: FontWeight.w400,
+  );
 
-  static TextStyle get caption => TextStyle(
-      fontSize: Sz.sp(11), height: 1.35, fontWeight: FontWeight.w400);
+  static TextStyle get caption =>
+      TextStyle(fontSize: Sz.sp(11), height: 1.35, fontWeight: FontWeight.w400);
 
   static TextStyle get captionBold => TextStyle(
-      fontSize: Sz.sp(11), height: 15 / 11, fontWeight: FontWeight.w700);
+    fontSize: Sz.sp(11),
+    height: 15 / 11,
+    fontWeight: FontWeight.w700,
+  );
 
   static TextStyle get chip => TextStyle(
-      fontSize: Sz.sp(12), height: 16 / 12, fontWeight: FontWeight.w700);
+    fontSize: Sz.sp(12),
+    height: 16 / 12,
+    fontWeight: FontWeight.w700,
+  );
 
   static TextStyle get button =>
       TextStyle(fontSize: Sz.sp(16), fontWeight: FontWeight.w700);

@@ -17,7 +17,6 @@ class AccessibilityProfileScreen extends StatefulWidget {
 
 class _AccessibilityProfileScreenState
     extends State<AccessibilityProfileScreen> {
-
   // =============================================================
   // SELECTED ACCESSIBILITY PROFILE
   // Only one profile can be selected at a time.
@@ -42,9 +41,7 @@ class _AccessibilityProfileScreenState
     if (_selectedProfile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Please choose an accessibility profile.',
-          ),
+          content: Text('Please choose an accessibility profile.'),
         ),
       );
       return;
@@ -67,7 +64,6 @@ class _AccessibilityProfileScreenState
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-
               // =============================================
               // TOP BAR
               // =============================================
@@ -79,8 +75,7 @@ class _AccessibilityProfileScreenState
                     height: Sz.w(42),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE9EEFF),
-                      borderRadius:
-                      BorderRadius.circular(AppRadius.card),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
@@ -102,8 +97,7 @@ class _AccessibilityProfileScreenState
                     height: Sz.w(36),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF1C9),
-                      borderRadius:
-                      BorderRadius.circular(AppRadius.card),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Icon(
                       Icons.auto_awesome_rounded,
@@ -116,9 +110,7 @@ class _AccessibilityProfileScreenState
 
                   Text(
                     'LearnAble',
-                    style: AppText.subheading.c(
-                      const Color(0xFF4053B5),
-                    ),
+                    style: AppText.subheading.c(const Color(0xFF4053B5)),
                   ),
                 ],
               ),
@@ -128,7 +120,6 @@ class _AccessibilityProfileScreenState
               // =============================================
               // HEADER
               // =============================================
-
               Text(
                 'Choose your\naccessibility profile',
                 textAlign: TextAlign.center,
@@ -149,25 +140,19 @@ class _AccessibilityProfileScreenState
               // =============================================
               // ROW 1
               // =============================================
-
               Row(
                 children: [
                   Expanded(
                     child: _AccessibilityCard(
                       title: 'Blind /\nLow Vision',
-                      imagePath:
-                      'assets/pngs/low_vision.png',
-                      backgroundColor:
-                      const Color(0xFFFFF1C9),
-                      accentColor:
-                      const Color(0xFFB47A15),
+                      imagePath: 'assets/pngs/low_vision.png',
+                      backgroundColor: const Color(0xFFFFF1C9),
+                      accentColor: const Color(0xFFB47A15),
 
                       // SINGLE SELECTION
-                      selected:
-                      _selectedProfile == 'vision',
+                      selected: _selectedProfile == 'vision',
 
-                      onTap: () =>
-                          _toggleProfile('vision'),
+                      onTap: () => _toggleProfile('vision'),
                     ),
                   ),
 
@@ -176,19 +161,14 @@ class _AccessibilityProfileScreenState
                   Expanded(
                     child: _AccessibilityCard(
                       title: 'Deaf / Hard\nof Hearing',
-                      imagePath:
-                      'assets/pngs/hearing_support.png',
-                      backgroundColor:
-                      const Color(0xFFE5EFFF),
-                      accentColor:
-                      const Color(0xFF5269D8),
+                      imagePath: 'assets/pngs/hearing_support.png',
+                      backgroundColor: const Color(0xFFE5EFFF),
+                      accentColor: const Color(0xFF5269D8),
 
                       // SINGLE SELECTION
-                      selected:
-                      _selectedProfile == 'hearing',
+                      selected: _selectedProfile == 'hearing',
 
-                      onTap: () =>
-                          _toggleProfile('hearing'),
+                      onTap: () => _toggleProfile('hearing'),
                     ),
                   ),
                 ],
@@ -199,25 +179,19 @@ class _AccessibilityProfileScreenState
               // =============================================
               // ROW 2
               // =============================================
-
               Row(
                 children: [
                   Expanded(
                     child: _AccessibilityCard(
                       title: 'Non-verbal',
-                      imagePath:
-                      'assets/pngs/non_verbal.png',
-                      backgroundColor:
-                      const Color(0xFFDDF5E7),
-                      accentColor:
-                      const Color(0xFF37845A),
+                      imagePath: 'assets/pngs/non_verbal.png',
+                      backgroundColor: const Color(0xFFDDF5E7),
+                      accentColor: const Color(0xFF37845A),
 
                       // SINGLE SELECTION
-                      selected:
-                      _selectedProfile == 'non_verbal',
+                      selected: _selectedProfile == 'non_verbal',
 
-                      onTap: () =>
-                          _toggleProfile('non_verbal'),
+                      onTap: () => _toggleProfile('non_verbal'),
                     ),
                   ),
 
@@ -226,19 +200,14 @@ class _AccessibilityProfileScreenState
                   Expanded(
                     child: _AccessibilityCard(
                       title: 'Color-blind',
-                      imagePath:
-                      'assets/pngs/color_blind.png',
-                      backgroundColor:
-                      const Color(0xFFF2E9FF),
-                      accentColor:
-                      const Color(0xFF8A5BD6),
+                      imagePath: 'assets/pngs/color_blind.png',
+                      backgroundColor: const Color(0xFFF2E9FF),
+                      accentColor: const Color(0xFF8A5BD6),
 
                       // SINGLE SELECTION
-                      selected:
-                      _selectedProfile == 'color_blind',
+                      selected: _selectedProfile == 'color_blind',
 
-                      onTap: () =>
-                          _toggleProfile('color_blind'),
+                      onTap: () => _toggleProfile('color_blind'),
                     ),
                   ),
                 ],
@@ -249,25 +218,19 @@ class _AccessibilityProfileScreenState
               // =============================================
               // ROW 3
               // =============================================
-
               Row(
                 children: [
                   Expanded(
                     child: _AccessibilityCard(
                       title: 'Autism',
-                      imagePath:
-                      'assets/pngs/autism.png',
-                      backgroundColor:
-                      const Color(0xFFFFE7EA),
-                      accentColor:
-                      const Color(0xFFD45B70),
+                      imagePath: 'assets/pngs/autism.png',
+                      backgroundColor: const Color(0xFFFFE7EA),
+                      accentColor: const Color(0xFFD45B70),
 
                       // SINGLE SELECTION
-                      selected:
-                      _selectedProfile == 'autism',
+                      selected: _selectedProfile == 'autism',
 
-                      onTap: () =>
-                          _toggleProfile('autism'),
+                      onTap: () => _toggleProfile('autism'),
                     ),
                   ),
 
@@ -276,19 +239,14 @@ class _AccessibilityProfileScreenState
                   Expanded(
                     child: _AccessibilityCard(
                       title: 'ADHD',
-                      imagePath:
-                      'assets/pngs/adhd.png',
-                      backgroundColor:
-                      const Color(0xFFE1F7F4),
-                      accentColor:
-                      const Color(0xFF318B83),
+                      imagePath: 'assets/pngs/adhd.png',
+                      backgroundColor: const Color(0xFFE1F7F4),
+                      accentColor: const Color(0xFF318B83),
 
                       // SINGLE SELECTION
-                      selected:
-                      _selectedProfile == 'adhd',
+                      selected: _selectedProfile == 'adhd',
 
-                      onTap: () =>
-                          _toggleProfile('adhd'),
+                      onTap: () => _toggleProfile('adhd'),
                     ),
                   ),
                 ],
@@ -299,15 +257,12 @@ class _AccessibilityProfileScreenState
               // =============================================
               // CONTINUE BUTTON
               // =============================================
-
               Container(
                 decoration: BoxDecoration(
-                  borderRadius:
-                  BorderRadius.circular(AppRadius.button),
+                  borderRadius: BorderRadius.circular(AppRadius.button),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF5269D8)
-                          .withValues(alpha: 0.20),
+                      color: const Color(0xFF5269D8).withValues(alpha: 0.20),
                       blurRadius: 14,
                       offset: const Offset(0, 7),
                     ),
@@ -350,7 +305,6 @@ class _AccessibilityProfileScreenState
   }
 }
 
-
 // =============================================================
 // ACCESSIBILITY OPTION CARD
 // =============================================================
@@ -378,8 +332,7 @@ class _AccessibilityCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius:
-        BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(AppRadius.card),
 
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -389,8 +342,7 @@ class _AccessibilityCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: backgroundColor,
 
-            borderRadius:
-            BorderRadius.circular(AppRadius.card),
+            borderRadius: BorderRadius.circular(AppRadius.card),
 
             border: Border.all(
               color: selected
@@ -401,31 +353,27 @@ class _AccessibilityCard extends StatelessWidget {
 
             boxShadow: selected
                 ? [
-              BoxShadow(
-                color: accentColor
-                    .withValues(alpha: 0.18),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
-              ),
-            ]
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: 0.18),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
+                    ),
+                  ]
                 : [],
           ),
 
           child: Stack(
             children: [
               Column(
-                mainAxisAlignment:
-                MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-
                   Expanded(
                     child: Center(
                       child: Image.asset(
                         imagePath,
                         fit: BoxFit.contain,
 
-                        errorBuilder:
-                            (_, error, __) {
+                        errorBuilder: (_, error, __) {
                           return Icon(
                             Icons.accessibility_new_rounded,
                             size: Sz.w(40),
@@ -449,7 +397,6 @@ class _AccessibilityCard extends StatelessWidget {
               // =============================================
               // SELECTED CHECKMARK
               // =============================================
-
               if (selected)
                 Positioned(
                   right: 0,
@@ -464,8 +411,7 @@ class _AccessibilityCard extends StatelessWidget {
 
                       boxShadow: [
                         BoxShadow(
-                          color: accentColor
-                              .withValues(alpha: 0.25),
+                          color: accentColor.withValues(alpha: 0.25),
                           blurRadius: 6,
                         ),
                       ],

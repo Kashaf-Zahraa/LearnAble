@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -59,7 +58,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     return List.generate(
       32,
-          (_) => _Sparkle(
+      (_) => _Sparkle(
         x: r.nextDouble(),
         y: r.nextDouble() * 0.75,
         radius: 1.2 + r.nextDouble() * 2.4,
@@ -106,7 +105,7 @@ class _SplashScreenState extends State<SplashScreen>
         age: (p['age'] as int?) ?? 9,
         grade: (p['grade'] as String?) ?? 'Grade 4',
         avatarPath:
-        (p['avatar'] as String?) ?? 'assets/pngs/avatars/avatar_1.png',
+            (p['avatar'] as String?) ?? 'assets/pngs/avatars/avatar_1.png',
       );
 
       try {
@@ -116,8 +115,9 @@ class _SplashScreenState extends State<SplashScreen>
       }
 
       try {
-        LearnerPreferences.current =
-            LearnerPreferences.fromMap(await ApiService.getPreferences());
+        LearnerPreferences.current = LearnerPreferences.fromMap(
+          await ApiService.getPreferences(),
+        );
       } catch (e) {
         debugPrint('SPLASH: preferences load failed: $e');
       }
@@ -156,19 +156,10 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  Widget _reveal(
-      double start,
-      double end,
-      Widget child, {
-        double dy = 0.25,
-      }) {
+  Widget _reveal(double start, double end, Widget child, {double dy = 0.25}) {
     final anim = CurvedAnimation(
       parent: _intro,
-      curve: Interval(
-        start,
-        end,
-        curve: Curves.easeOutCubic,
-      ),
+      curve: Interval(start, end, curve: Curves.easeOutCubic),
     );
 
     return FadeTransition(
@@ -205,9 +196,7 @@ class _SplashScreenState extends State<SplashScreen>
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        Colors.white.withValues(
-                          alpha: 0.30 + 0.10 * t,
-                        ),
+                        Colors.white.withValues(alpha: 0.30 + 0.10 * t),
                         Colors.white.withValues(alpha: 0.0),
                       ],
                     ),
@@ -221,11 +210,7 @@ class _SplashScreenState extends State<SplashScreen>
           AnimatedBuilder(
             animation: _float,
             builder: (_, child) => Transform.translate(
-              offset: Offset(
-                0,
-                -12 *
-                    Curves.easeInOut.transform(_float.value),
-              ),
+              offset: Offset(0, -12 * Curves.easeInOut.transform(_float.value)),
               child: child,
             ),
             child: Container(
@@ -271,11 +256,8 @@ class _SplashScreenState extends State<SplashScreen>
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(3, (i) {
-            final v = (
-                math.sin(
-                  2 * math.pi * (_dots.value - i * 0.15),
-                ) + 1
-            ) / 2;
+            final v =
+                (math.sin(2 * math.pi * (_dots.value - i * 0.15)) + 1) / 2;
 
             return Container(
               width: 9,
@@ -283,9 +265,7 @@ class _SplashScreenState extends State<SplashScreen>
               margin: const EdgeInsets.symmetric(horizontal: 5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(
-                  alpha: 0.35 + 0.65 * v,
-                ),
+                color: Colors.white.withValues(alpha: 0.35 + 0.65 * v),
               ),
             );
           }),
@@ -322,10 +302,7 @@ class _SplashScreenState extends State<SplashScreen>
             child: AnimatedBuilder(
               animation: _twinkle,
               builder: (_, __) => CustomPaint(
-                painter: _SparklePainter(
-                  _sparkles,
-                  _twinkle.value,
-                ),
+                painter: _SparklePainter(_sparkles, _twinkle.value),
               ),
             ),
           ),
@@ -338,9 +315,8 @@ class _SplashScreenState extends State<SplashScreen>
             height: 190,
             child: AnimatedBuilder(
               animation: _wave,
-              builder: (_, __) => CustomPaint(
-                painter: _WavePainter(_wave.value),
-              ),
+              builder: (_, __) =>
+                  CustomPaint(painter: _WavePainter(_wave.value)),
             ),
           ),
 
@@ -351,10 +327,7 @@ class _SplashScreenState extends State<SplashScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ScaleTransition(
-                    scale: Tween<double>(
-                      begin: 0.8,
-                      end: 1,
-                    ).animate(
+                    scale: Tween<double>(begin: 0.8, end: 1).animate(
                       CurvedAnimation(
                         parent: _intro,
                         curve: const Interval(
@@ -417,12 +390,7 @@ class _SplashScreenState extends State<SplashScreen>
 
                   const SizedBox(height: 36),
 
-                  _reveal(
-                    0.7,
-                    1.0,
-                    _loadingDots(),
-                    dy: 0.0,
-                  ),
+                  _reveal(0.7, 1.0, _loadingDots(), dy: 0.0),
                 ],
               ),
             ),
@@ -456,48 +424,25 @@ class _SparklePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final s in sparkles) {
-      final v = (
-          math.sin(
-            2 * math.pi * (t + s.phase),
-          ) + 1
-      ) / 2;
+      final v = (math.sin(2 * math.pi * (t + s.phase)) + 1) / 2;
 
-      final center = Offset(
-        s.x * size.width,
-        s.y * size.height,
-      );
+      final center = Offset(s.x * size.width, s.y * size.height);
 
       final glow = Paint()
-        ..color = Colors.white.withValues(
-          alpha: 0.10 + 0.25 * v,
-        )
-        ..maskFilter = const MaskFilter.blur(
-          BlurStyle.normal,
-          4,
-        );
+        ..color = Colors.white.withValues(alpha: 0.10 + 0.25 * v)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
 
       final core = Paint()
-        ..color = Colors.white.withValues(
-          alpha: 0.25 + 0.65 * v,
-        );
+        ..color = Colors.white.withValues(alpha: 0.25 + 0.65 * v);
 
-      canvas.drawCircle(
-        center,
-        s.radius * 2.2,
-        glow,
-      );
+      canvas.drawCircle(center, s.radius * 2.2, glow);
 
-      canvas.drawCircle(
-        center,
-        s.radius * (0.7 + 0.3 * v),
-        core,
-      );
+      canvas.drawCircle(center, s.radius * (0.7 + 0.3 * v), core);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _SparklePainter old) =>
-      old.t != t;
+  bool shouldRepaint(covariant _SparklePainter old) => old.t != t;
 }
 
 class _WavePainter extends CustomPainter {
@@ -506,28 +451,20 @@ class _WavePainter extends CustomPainter {
   _WavePainter(this.t);
 
   void _wave(
-      Canvas canvas,
-      Size size, {
-        required double baseY,
-        required double amp,
-        required double phase,
-        required double alpha,
-      }) {
-    final path = Path()
-      ..moveTo(0, size.height);
+    Canvas canvas,
+    Size size, {
+    required double baseY,
+    required double amp,
+    required double phase,
+    required double alpha,
+  }) {
+    final path = Path()..moveTo(0, size.height);
 
     path.lineTo(0, baseY);
 
     for (double x = 0; x <= size.width; x += 4) {
-      final y = baseY +
-          amp *
-              math.sin(
-                (x / size.width) *
-                    2 *
-                    math.pi *
-                    1.5 +
-                    phase,
-              );
+      final y =
+          baseY + amp * math.sin((x / size.width) * 2 * math.pi * 1.5 + phase);
 
       path.lineTo(x, y);
     }
@@ -537,8 +474,7 @@ class _WavePainter extends CustomPainter {
 
     canvas.drawPath(
       path,
-      Paint()
-        ..color = Colors.white.withValues(alpha: alpha),
+      Paint()..color = Colors.white.withValues(alpha: alpha),
     );
   }
 
@@ -575,6 +511,5 @@ class _WavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WavePainter old) =>
-      old.t != t;
+  bool shouldRepaint(covariant _WavePainter old) => old.t != t;
 }

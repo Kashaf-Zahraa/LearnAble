@@ -9,23 +9,18 @@ import 'GrownUpCheckpointScreen.dart';
 // IMAGES
 // =============================================================
 
-const String kParentGuardianImage =
-    'assets/pngs/parent_guardian.png';
+const String kParentGuardianImage = 'assets/pngs/parent_guardian.png';
 
-const String kTeacherImage =
-    'assets/pngs/teacher.png';
+const String kTeacherImage = 'assets/pngs/teacher.png';
 
 class GrownUpTypeScreen extends StatefulWidget {
   const GrownUpTypeScreen({super.key});
 
   @override
-  State<GrownUpTypeScreen> createState() =>
-      _GrownUpTypeScreenState();
+  State<GrownUpTypeScreen> createState() => _GrownUpTypeScreenState();
 }
 
-class _GrownUpTypeScreenState
-    extends State<GrownUpTypeScreen> {
-
+class _GrownUpTypeScreenState extends State<GrownUpTypeScreen> {
   String? _selectedType;
 
   // =============================================================
@@ -46,9 +41,7 @@ class _GrownUpTypeScreenState
     if (_selectedType == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Please choose how you support learners.',
-          ),
+          content: Text('Please choose how you support learners.'),
         ),
       );
       return;
@@ -56,9 +49,7 @@ class _GrownUpTypeScreenState
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => GrownUpCheckpointScreen(
-          grownUpType: _selectedType!,
-        ),
+        builder: (_) => GrownUpCheckpointScreen(grownUpType: _selectedType!),
       ),
     );
   }
@@ -68,7 +59,6 @@ class _GrownUpTypeScreenState
     return ScreenShell(
       child: Stack(
         children: [
-
           // =====================================================
           // DECORATIVE BACKGROUND CIRCLE
           // =====================================================
@@ -82,8 +72,7 @@ class _GrownUpTypeScreenState
                 height: Sz.w(95),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFDDF5E7)
-                      .withValues(alpha: 0.40),
+                  color: const Color(0xFFDDF5E7).withValues(alpha: 0.40),
                 ),
               ),
             ),
@@ -98,25 +87,21 @@ class _GrownUpTypeScreenState
                 height: Sz.w(80),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFF0E9FF)
-                      .withValues(alpha: 0.50),
+                  color: const Color(0xFFF0E9FF).withValues(alpha: 0.50),
                 ),
               ),
             ),
           ),
 
           Column(
-            crossAxisAlignment:
-            CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-
               // =================================================
               // TOP BAR
               // =================================================
 
               Row(
                 children: [
-
                   // BACK BUTTON
 
                   Container(
@@ -124,17 +109,13 @@ class _GrownUpTypeScreenState
                     height: Sz.w(42),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE9EEFF),
-                      borderRadius:
-                      BorderRadius.circular(
-                        AppRadius.card,
-                      ),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         Icons.arrow_back_rounded,
-                        color:
-                        const Color(0xFF5269D8),
+                        color: const Color(0xFF5269D8),
                         size: AppSize.icon,
                       ),
                       onPressed: () {
@@ -146,21 +127,16 @@ class _GrownUpTypeScreenState
                   SizedBox(width: AppSpace.s10),
 
                   // LEARNABLE ICON
-
                   Container(
                     width: Sz.w(36),
                     height: Sz.w(36),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF1C9),
-                      borderRadius:
-                      BorderRadius.circular(
-                        AppRadius.card,
-                      ),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Icon(
                       Icons.auto_awesome_rounded,
-                      color:
-                      const Color(0xFFB47A15),
+                      color: const Color(0xFFB47A15),
                       size: AppSize.icon,
                     ),
                   ),
@@ -169,9 +145,7 @@ class _GrownUpTypeScreenState
 
                   Text(
                     'LearnAble',
-                    style: AppText.subheading.c(
-                      const Color(0xFF4053B5),
-                    ),
+                    style: AppText.subheading.c(const Color(0xFF4053B5)),
                   ),
                 ],
               ),
@@ -181,7 +155,6 @@ class _GrownUpTypeScreenState
               // =================================================
               // HEADER
               // =================================================
-
               Text(
                 'Tell us about you',
                 textAlign: TextAlign.center,
@@ -209,20 +182,15 @@ class _GrownUpTypeScreenState
               // =================================================
               // PARENT / GUARDIAN CARD
               // =================================================
-
               _GrownUpTypeCard(
                 title: 'Parent / Guardian',
                 description:
-                'Create a safe learning space and follow your child’s progress.',
+                    'Create a safe learning space and follow your child’s progress.',
                 imagePath: kParentGuardianImage,
-                backgroundColor:
-                const Color(0xFFFFE7EA),
-                accentColor:
-                const Color(0xFFD45B70),
-                selected:
-                _selectedType == 'parent',
-                onTap: () =>
-                    _selectType('parent'),
+                backgroundColor: const Color(0xFFFFE7EA),
+                accentColor: const Color(0xFFD45B70),
+                selected: _selectedType == 'parent',
+                onTap: () => _selectType('parent'),
               ),
 
               SizedBox(height: AppSpace.s12),
@@ -230,20 +198,15 @@ class _GrownUpTypeScreenState
               // =================================================
               // TEACHER CARD
               // =================================================
-
               _GrownUpTypeCard(
                 title: 'Teacher',
                 description:
-                'Support learners and guide their learning journey.',
+                    'Support learners and guide their learning journey.',
                 imagePath: kTeacherImage,
-                backgroundColor:
-                const Color(0xFFE5EFFF),
-                accentColor:
-                const Color(0xFF5269D8),
-                selected:
-                _selectedType == 'teacher',
-                onTap: () =>
-                    _selectType('teacher'),
+                backgroundColor: const Color(0xFFE5EFFF),
+                accentColor: const Color(0xFF5269D8),
+                selected: _selectedType == 'teacher',
+                onTap: () => _selectType('teacher'),
               ),
 
               SizedBox(height: AppSpace.s18),
@@ -251,20 +214,12 @@ class _GrownUpTypeScreenState
               // =================================================
               // CONTINUE BUTTON
               // =================================================
-
               Container(
                 decoration: BoxDecoration(
-                  borderRadius:
-                  BorderRadius.circular(
-                    AppRadius.button,
-                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.button),
                   boxShadow: [
                     BoxShadow(
-                      color:
-                      const Color(0xFF5269D8)
-                          .withValues(
-                        alpha: 0.20,
-                      ),
+                      color: const Color(0xFF5269D8).withValues(alpha: 0.20),
                       blurRadius: 14,
                       offset: const Offset(0, 7),
                     ),
@@ -272,8 +227,7 @@ class _GrownUpTypeScreenState
                 ),
                 child: PrimaryButton(
                   label: 'Continue',
-                  icon:
-                  Icons.arrow_forward_rounded,
+                  icon: Icons.arrow_forward_rounded,
                   onPressed: _continue,
                 ),
               ),
@@ -283,10 +237,8 @@ class _GrownUpTypeScreenState
               // =================================================
               // BOTTOM MESSAGE
               // =================================================
-
               Row(
-                mainAxisAlignment:
-                MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.lock_outline_rounded,
@@ -300,9 +252,7 @@ class _GrownUpTypeScreenState
                     child: Text(
                       'Your choice helps us personalize LearnAble for you.',
                       textAlign: TextAlign.center,
-                      style: AppText.caption.c(
-                        const Color(0xFF55916D),
-                      ),
+                      style: AppText.caption.c(const Color(0xFF55916D)),
                     ),
                   ),
                 ],
@@ -320,7 +270,6 @@ class _GrownUpTypeScreenState
 // =============================================================
 
 class _GrownUpTypeCard extends StatelessWidget {
-
   final String title;
   final String description;
   final String imagePath;
@@ -347,55 +296,40 @@ class _GrownUpTypeCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
 
-        borderRadius:
-        BorderRadius.circular(
-          AppRadius.sheet,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
 
         child: AnimatedContainer(
-          duration:
-          const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 180),
 
           height: Sz.w(155),
 
-          padding:
-          EdgeInsets.all(AppSpace.s14),
+          padding: EdgeInsets.all(AppSpace.s14),
 
           decoration: BoxDecoration(
             color: backgroundColor,
 
-            borderRadius:
-            BorderRadius.circular(
-              AppRadius.sheet,
-            ),
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
 
             border: Border.all(
               color: selected
                   ? accentColor
-                  : accentColor.withValues(
-                alpha: 0.15,
-              ),
+                  : accentColor.withValues(alpha: 0.15),
               width: selected ? 2.5 : 1.2,
             ),
 
             boxShadow: selected
                 ? [
-              BoxShadow(
-                color:
-                accentColor.withValues(
-                  alpha: 0.18,
-                ),
-                blurRadius: 14,
-                offset:
-                const Offset(0, 6),
-              ),
-            ]
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: 0.18),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
                 : [],
           ),
 
           child: Row(
             children: [
-
               // =================================================
               // IMAGE
               // =================================================
@@ -404,29 +338,20 @@ class _GrownUpTypeCard extends StatelessWidget {
                 width: Sz.w(115),
                 height: Sz.w(125),
 
-                padding:
-                EdgeInsets.all(AppSpace.s4),
+                padding: EdgeInsets.all(AppSpace.s4),
 
                 decoration: BoxDecoration(
-                  color: Colors.white
-                      .withValues(alpha: 0.65),
+                  color: Colors.white.withValues(alpha: 0.65),
 
-                  borderRadius:
-                  BorderRadius.circular(
-                    AppRadius.card,
-                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
 
                 child: Image.asset(
                   imagePath,
                   fit: BoxFit.contain,
 
-                  errorBuilder:
-                      (_, error, __) {
-
-                    debugPrint(
-                      'GROWN-UP TYPE IMAGE ERROR: $error',
-                    );
+                  errorBuilder: (_, error, __) {
+                    debugPrint('GROWN-UP TYPE IMAGE ERROR: $error');
 
                     return Icon(
                       title == 'Teacher'
@@ -444,36 +369,18 @@ class _GrownUpTypeCard extends StatelessWidget {
               // =================================================
               // TEXT
               // =================================================
-
               Expanded(
                 child: Column(
-                  mainAxisAlignment:
-                  MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
 
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
+                    Text(title, style: AppText.subheading.c(Fg.ink)),
 
-                    Text(
-                      title,
-                      style:
-                      AppText.subheading.c(
-                        Fg.ink,
-                      ),
-                    ),
+                    SizedBox(height: AppSpace.s6),
 
-                    SizedBox(
-                      height: AppSpace.s6,
-                    ),
-
-                    Text(
-                      description,
-                      style:
-                      AppText.bodySm.c(
-                        Fg.muted,
-                      ),
-                    ),
+                    Text(description, style: AppText.bodySm.c(Fg.muted)),
                   ],
                 ),
               ),
@@ -483,12 +390,8 @@ class _GrownUpTypeCard extends StatelessWidget {
               // =================================================
               // CHECKMARK
               // =================================================
-
               AnimatedContainer(
-                duration:
-                const Duration(
-                  milliseconds: 180,
-                ),
+                duration: const Duration(milliseconds: 180),
 
                 width: Sz.w(28),
                 height: Sz.w(28),
@@ -496,40 +399,33 @@ class _GrownUpTypeCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: selected
                       ? accentColor
-                      : Colors.white.withValues(
-                    alpha: 0.75,
-                  ),
+                      : Colors.white.withValues(alpha: 0.75),
 
                   shape: BoxShape.circle,
 
                   border: Border.all(
                     color: selected
                         ? accentColor
-                        : accentColor.withValues(
-                      alpha: 0.30,
-                    ),
+                        : accentColor.withValues(alpha: 0.30),
                     width: 2,
                   ),
 
                   boxShadow: selected
                       ? [
-                    BoxShadow(
-                      color: accentColor
-                          .withValues(
-                        alpha: 0.25,
-                      ),
-                      blurRadius: 6,
-                    ),
-                  ]
+                          BoxShadow(
+                            color: accentColor.withValues(alpha: 0.25),
+                            blurRadius: 6,
+                          ),
+                        ]
                       : [],
                 ),
 
                 child: selected
                     ? Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: Sz.w(18),
-                )
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: Sz.w(18),
+                      )
                     : null,
               ),
             ],

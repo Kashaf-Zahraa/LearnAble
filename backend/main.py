@@ -16,14 +16,15 @@ from models import (
 from security import verified_token, current_user
 from lesson_routes import router as lesson_router
 from rag.routes import router as ai_router
+from dashboard_routes import router as dashboard_router
 from learning_access import require_lesson_access
 
 app = FastAPI(title="LearnAble API")
 app.include_router(lesson_router)
 app.include_router(ai_router)
+app.include_router(dashboard_router)
 
-# Flutter web (browser) ke liye CORS. Android/iOS app ko iski zaroorat nahi,
-# lekin browser mein test karte waqt ye zaroori hai.
+# Necessary for web, not needed for ANdroid
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",

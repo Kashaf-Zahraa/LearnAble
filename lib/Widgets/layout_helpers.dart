@@ -37,7 +37,9 @@ Widget twoColumnGrid(List<Widget> items, {double? gap}) {
               Expanded(child: items[i]),
               SizedBox(width: g),
               Expanded(
-                child: i + 1 < items.length ? items[i + 1] : const SizedBox.shrink(),
+                child: i + 1 < items.length
+                    ? items[i + 1]
+                    : const SizedBox.shrink(),
               ),
             ],
           ),

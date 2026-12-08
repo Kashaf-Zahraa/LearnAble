@@ -75,9 +75,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _submitAnswer() async {
-    if (_selectedAnswer == null ||
-        _isSubmitting ||
-        _showFeedback) {
+    if (_selectedAnswer == null || _isSubmitting || _showFeedback) {
       return;
     }
 
@@ -114,11 +112,9 @@ class _QuizScreenState extends State<QuizScreen> {
 
       _stopwatch.start();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_errText(e)),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_errText(e))));
     }
   }
 
@@ -175,9 +171,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_error != null) {
@@ -210,9 +204,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget _buildQuestion() {
     final question = _questions[_currentIndex];
 
-    final options = List<String>.from(
-      question['options'] ?? [],
-    );
+    final options = List<String>.from(question['options'] ?? []);
 
     final isCorrect = _result?['is_correct'] == true;
 
@@ -250,26 +242,33 @@ class _QuizScreenState extends State<QuizScreen> {
                   children: [
                     Icon(Icons.lightbulb_outline_rounded, color: Fg.blue),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Think carefully!', style: AppText.heading.c(Fg.blue))),
+                    Expanded(
+                      child: Text(
+                        'Think carefully!',
+                        style: AppText.heading.c(Fg.blue),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
                   question['question_text']?.toString() ?? '',
-                  style: TextStyle(fontSize: Sz.sp(22), fontWeight: FontWeight.bold, color: Fg.ink),
+                  style: TextStyle(
+                    fontSize: Sz.sp(22),
+                    fontWeight: FontWeight.bold,
+                    color: Fg.ink,
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 18),
 
-          for (final option in options)
-            _optionTile(option),
+          for (final option in options) _optionTile(option),
 
           const SizedBox(height: 24),
 
-          if (_showFeedback)
-            _feedbackCard(isCorrect),
+          if (_showFeedback) _feedbackCard(isCorrect),
 
           const SizedBox(height: 20),
 
@@ -284,9 +283,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 foregroundColor: Colors.white,
               ),
               child: _isSubmitting
-                  ? const CircularProgressIndicator(
-                color: Colors.white,
-              )
+                  ? const CircularProgressIndicator(color: Colors.white)
                   : const Text('Check Answer'),
             )
           else
@@ -317,22 +314,20 @@ class _QuizScreenState extends State<QuizScreen> {
         onPressed: _showFeedback || _isSubmitting
             ? null
             : () {
-          setState(() {
-            _selectedAnswer = option;
-          });
-        },
+                setState(() {
+                  _selectedAnswer = option;
+                });
+              },
         style: OutlinedButton.styleFrom(
           alignment: Alignment.centerLeft,
           minimumSize: const Size(double.infinity, 56),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           padding: const EdgeInsets.all(18),
-          backgroundColor: selected
-              ? const Color(0xFFE5EFFF)
-              : Colors.white,
+          backgroundColor: selected ? const Color(0xFFE5EFFF) : Colors.white,
           side: BorderSide(
-            color: selected
-                ? const Color(0xFF5269D8)
-                : Colors.grey.shade300,
+            color: selected ? const Color(0xFF5269D8) : Colors.grey.shade300,
             width: selected ? 2 : 1,
           ),
         ),
@@ -341,10 +336,7 @@ class _QuizScreenState extends State<QuizScreen> {
             Expanded(
               child: Text(
                 option,
-                style: const TextStyle(
-                  fontSize: 17,
-                  color: Color(0xFF26345D),
-                ),
+                style: const TextStyle(fontSize: 17, color: Color(0xFF26345D)),
               ),
             ),
             const SizedBox(width: 8),
@@ -362,9 +354,7 @@ class _QuizScreenState extends State<QuizScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isCorrect
-            ? const Color(0xFFDDF5E7)
-            : const Color(0xFFFFE7EA),
+        color: isCorrect ? const Color(0xFFDDF5E7) : const Color(0xFFFFE7EA),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -385,24 +375,18 @@ class _QuizScreenState extends State<QuizScreen> {
 
           Text(
             'Correct answer: ${_result?['correct_answer']}',
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
 
           const SizedBox(height: 8),
 
-          Text(
-            _result?['explanation'] ?? '',
-          ),
+          Text(_result?['explanation'] ?? ''),
 
           const Divider(height: 24),
 
           Text(
             'Your new Elo rating: ${_result?['new_learner_elo']}',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -420,25 +404,15 @@ class _QuizScreenState extends State<QuizScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 65,
-              color: const Color(0xFF5269D8),
-            ),
+            Icon(icon, size: 65, color: const Color(0xFF5269D8)),
             const SizedBox(height: 18),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => Navigator.pop(context),

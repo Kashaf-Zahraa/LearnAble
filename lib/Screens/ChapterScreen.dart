@@ -10,10 +10,7 @@ import 'LessonListScreen.dart';
 class ChapterScreen extends StatefulWidget {
   final Subject subject;
 
-  const ChapterScreen({
-    super.key,
-    required this.subject,
-  });
+  const ChapterScreen({super.key, required this.subject});
 
   @override
   State<ChapterScreen> createState() => _ChapterScreenState();
@@ -38,9 +35,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
     });
 
     try {
-      final chapters = await ApiService.getSubjectChapters(
-        widget.subject.id,
-      );
+      final chapters = await ApiService.getSubjectChapters(widget.subject.id);
 
       if (!mounted) return;
 
@@ -78,10 +73,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
 
           SizedBox(height: AppSpace.s20),
 
-          Text(
-            'Choose a chapter',
-            style: AppText.heading.c(Fg.ink),
-          ),
+          Text('Choose a chapter', style: AppText.heading.c(Fg.ink)),
 
           SizedBox(height: AppSpace.s12),
 
@@ -99,9 +91,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
       decoration: BoxDecoration(
         color: subject.bg,
         borderRadius: BorderRadius.circular(AppRadius.sheet),
-        border: Border.all(
-          color: subject.accent.withValues(alpha: 0.20),
-        ),
+        border: Border.all(color: subject.accent.withValues(alpha: 0.20)),
       ),
       child: Row(
         children: [
@@ -109,24 +99,17 @@ class _ChapterScreenState extends State<ChapterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  subject.icon,
-                  color: subject.accent,
-                  size: AppSize.iconXl,
-                ),
+                Icon(subject.icon, color: subject.accent, size: AppSize.iconXl),
 
                 SizedBox(height: AppSpace.s8),
 
-                Text(
-                  'Ready to explore?',
-                  style: AppText.titleLg.c(Fg.ink),
-                ),
+                Text('Ready to explore?', style: AppText.titleLg.c(Fg.ink)),
 
                 SizedBox(height: AppSpace.s6),
 
                 Text(
                   'Discover new things, learn at your own pace, '
-                      'and have fun along the way!',
+                  'and have fun along the way!',
                   style: AppText.body.c(Fg.ink),
                 ),
               ],
@@ -142,10 +125,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
             fit: BoxFit.contain,
             excludeFromSemantics: true,
             errorBuilder: (_, error, stackTrace) {
-              return LumiFace(
-                size: Sz.w(90),
-                color: Colors.white,
-              );
+              return LumiFace(size: Sz.w(90), color: Colors.white);
             },
           ),
         ],
@@ -159,17 +139,14 @@ class _ChapterScreenState extends State<ChapterScreen> {
         padding: EdgeInsets.all(AppSpace.s24),
         child: Column(
           children: [
-            const CircularProgressIndicator(
+            CircularProgressIndicator(
               color: Fg.btn,
               semanticsLabel: 'Loading chapters',
             ),
 
             SizedBox(height: AppSpace.s12),
 
-            Text(
-              'Finding your chapters...',
-              style: AppText.body.c(Fg.muted),
-            ),
+            Text('Finding your chapters...', style: AppText.body.c(Fg.muted)),
           ],
         ),
       );
@@ -181,11 +158,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
         decoration: Fg.cardDeco(),
         child: Column(
           children: [
-            Icon(
-              Icons.cloud_off_rounded,
-              size: Sz.w(44),
-              color: Fg.muted,
-            ),
+            Icon(Icons.cloud_off_rounded, size: Sz.w(44), color: Fg.muted),
 
             SizedBox(height: AppSpace.s12),
 
@@ -235,7 +208,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
 
             Text(
               'There are no chapters available for this '
-                  'subject yet. Check back later.',
+              'subject yet. Check back later.',
               textAlign: TextAlign.center,
               style: AppText.body.c(Fg.muted),
             ),
@@ -263,23 +236,16 @@ class _ChapterScreenState extends State<ChapterScreen> {
     );
   }
 
-  Widget _buildChapterCard(
-      Map<String, dynamic> chapter,
-      int index,
-      ) {
+  Widget _buildChapterCard(Map<String, dynamic> chapter, int index) {
     final subject = widget.subject;
 
-    final title =
-        chapter['chapter_title']?.toString() ?? 'Chapter';
+    final title = chapter['chapter_title']?.toString() ?? 'Chapter';
 
-    final topic =
-        chapter['topic_title']?.toString() ?? '';
+    final topic = chapter['topic_title']?.toString() ?? '';
 
-    final course =
-        chapter['course_title']?.toString() ?? '';
+    final course = chapter['course_title']?.toString() ?? '';
 
-    final lessonCount =
-        chapter['lesson_count'] as int? ?? 0;
+    final lessonCount = chapter['lesson_count'] as int? ?? 0;
 
     return Material(
       color: Colors.transparent,
@@ -310,9 +276,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
                 height: Sz.w(58),
                 decoration: BoxDecoration(
                   color: subject.bg,
-                  borderRadius: BorderRadius.circular(
-                    AppRadius.card,
-                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 child: Icon(
                   subject.icon,
@@ -329,41 +293,30 @@ class _ChapterScreenState extends State<ChapterScreen> {
                   children: [
                     Text(
                       'Chapter ${index + 1}',
-                      style: AppText.captionBold.c(
-                        subject.accent,
-                      ),
+                      style: AppText.captionBold.c(subject.accent),
                     ),
 
                     SizedBox(height: AppSpace.s4),
 
-                    Text(
-                      title,
-                      style: AppText.heading.c(Fg.ink),
-                    ),
+                    Text(title, style: AppText.heading.c(Fg.ink)),
 
                     if (topic.isNotEmpty) ...[
                       SizedBox(height: AppSpace.s4),
 
-                      Text(
-                        topic,
-                        style: AppText.body.c(Fg.muted),
-                      ),
+                      Text(topic, style: AppText.body.c(Fg.muted)),
                     ],
 
                     if (course.isNotEmpty) ...[
                       SizedBox(height: AppSpace.s2),
 
-                      Text(
-                        course,
-                        style: AppText.caption.c(Fg.muted),
-                      ),
+                      Text(course, style: AppText.caption.c(Fg.muted)),
                     ],
 
                     SizedBox(height: AppSpace.s8),
 
                     Text(
                       '$lessonCount '
-                          '${lessonCount == 1 ? 'lesson' : 'lessons'}',
+                      '${lessonCount == 1 ? 'lesson' : 'lessons'}',
                       style: AppText.label.c(subject.accent),
                     ),
                   ],

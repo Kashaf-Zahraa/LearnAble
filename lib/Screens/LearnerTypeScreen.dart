@@ -9,11 +9,9 @@ import 'CreateLearnerProfileScreen.dart';
 import 'LoginScreen.dart';
 import 'SignUpScreen.dart';
 
-const String kIndependentLearnerImage =
-    'assets/pngs/independent_learner.png';
+const String kIndependentLearnerImage = 'assets/pngs/independent_learner.png';
 
-const String kSupportedLearnerImage =
-    'assets/pngs/supported_learner.png';
+const String kSupportedLearnerImage = 'assets/pngs/supported_learner.png';
 
 class LearnerTypeScreen extends StatelessWidget {
   const LearnerTypeScreen({super.key});
@@ -37,19 +35,15 @@ class LearnerTypeScreen extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SignUpScreen(
-          role: 'learner',
-          nextBuilder: _nextFor(learnerType),
-        ),
+        builder: (_) =>
+            SignUpScreen(role: 'learner', nextBuilder: _nextFor(learnerType)),
       ),
     );
   }
 
   void _login(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(role: 'learner'),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen(role: 'learner')),
     );
   }
 
@@ -111,8 +105,7 @@ class LearnerTypeScreen extends StatelessWidget {
               _LearnerChoiceCard(
                 imagePath: kIndependentLearnerImage,
                 title: 'I learn independently',
-                description:
-                'I’m comfortable learning without extra support.',
+                description: 'I’m comfortable learning without extra support.',
                 backgroundColor: const Color(0xFFE5EFFF),
                 accentColor: const Color(0xFF5269D8),
                 onTap: () => _continue(context, 'independent'),
@@ -122,7 +115,7 @@ class LearnerTypeScreen extends StatelessWidget {
                 imagePath: kSupportedLearnerImage,
                 title: 'I need extra learning support',
                 description:
-                'I may need a little extra help with learning, focus, communication, or accessibility.',
+                    'I may need a little extra help with learning, focus, communication, or accessibility.',
                 backgroundColor: const Color(0xFFF2E9FF),
                 accentColor: const Color(0xFF8A5BD6),
                 onTap: () => _continue(context, 'supported'),

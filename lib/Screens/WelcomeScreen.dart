@@ -32,11 +32,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Widget _reveal(double start, double end, Widget child) {
     final anim = CurvedAnimation(
       parent: _c,
-      curve: Interval(
-        start,
-        end,
-        curve: Curves.easeOutCubic,
-      ),
+      curve: Interval(start, end, curve: Curves.easeOutCubic),
     );
 
     return FadeTransition(
@@ -65,23 +61,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: foreground.withValues(alpha: 0.12),
-        ),
+        border: Border.all(color: foreground.withValues(alpha: 0.12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: AppSize.iconXs,
-            color: foreground,
-          ),
+          Icon(icon, size: AppSize.iconXs, color: foreground),
           SizedBox(width: AppSpace.s4),
-          Text(
-            label,
-            style: AppText.captionBold.c(foreground),
-          ),
+          Text(label, style: AppText.captionBold.c(foreground)),
         ],
       ),
     );
@@ -102,8 +89,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 height: Sz.w(90),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFCFEEDD)
-                      .withValues(alpha: 0.35),
+                  color: const Color(0xFFCFEEDD).withValues(alpha: 0.35),
                 ),
               ),
             ),
@@ -133,8 +119,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           height: Sz.w(38),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE9EEFF),
-                            borderRadius:
-                            BorderRadius.circular(AppRadius.card),
+                            borderRadius: BorderRadius.circular(AppRadius.card),
                           ),
                           child: Icon(
                             Icons.auto_awesome_rounded,
@@ -147,9 +132,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                         Text(
                           'LearnAble',
-                          style: AppText.subheading.c(
-                            const Color(0xFF4053B5),
-                          ),
+                          style: AppText.subheading.c(const Color(0xFF4053B5)),
                         ),
                       ],
                     ),
@@ -159,7 +142,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     // =================================================
                     // WELCOME BOX
                     // =================================================
-
                     Container(
                       width: double.infinity,
                       padding: EdgeInsets.only(
@@ -170,8 +152,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF0E9FF),
-                        borderRadius:
-                        BorderRadius.circular(AppRadius.card),
+                        borderRadius: BorderRadius.circular(AppRadius.card),
                         border: Border.all(
                           color: const Color(0xFFDDEEFF),
                           width: 1,
@@ -180,8 +161,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       child: SizedBox(
                         height: Sz.w(110),
                         child: Row(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             // =========================================
                             // WELCOME TEXT
@@ -189,25 +169,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                             Expanded(
                               child: Column(
-                                mainAxisAlignment:
-                                MainAxisAlignment.center,
-                                crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     'Welcome to LearnAble!',
-                                    style:
-                                    AppText.heading.c(Fg.ink),
+                                    style: AppText.heading.c(Fg.ink),
                                   ),
 
-                                  SizedBox(
-                                    height: AppSpace.s6,
-                                  ),
+                                  SizedBox(height: AppSpace.s6),
 
                                   Text(
                                     'Let’s personalize your learning experience.',
-                                    style:
-                                    AppText.body.c(Fg.muted),
+                                    style: AppText.body.c(Fg.muted),
                                   ),
                                 ],
                               ),
@@ -218,19 +192,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             // =========================================
                             // CHILD IMAGE
                             // =========================================
-
                             Image.asset(
                               kWelcomeChildImage,
                               width: Sz.w(115),
                               height: Sz.w(115),
                               fit: BoxFit.contain,
-                              alignment:
-                              Alignment.bottomCenter,
-                              errorBuilder:
-                                  (_, error, __) {
-                                debugPrint(
-                                  'WELCOME CHILD IMAGE ERROR: $error',
-                                );
+                              alignment: Alignment.bottomCenter,
+                              errorBuilder: (_, error, __) {
+                                debugPrint('WELCOME CHILD IMAGE ERROR: $error');
 
                                 return SizedBox(
                                   width: Sz.w(115),
@@ -251,14 +220,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               // =====================================================
               // MAIN WELCOME SCENE
               // =====================================================
-
               _reveal(
                 0.12,
                 0.60,
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius:
-                    BorderRadius.circular(AppRadius.sheet),
+                    borderRadius: BorderRadius.circular(AppRadius.sheet),
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -268,46 +235,32 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         Color(0xFFDDF8EE),
                       ],
                     ),
-                    border: Border.all(
-                      color: Colors.white,
-                      width: 2,
-                    ),
+                    border: Border.all(color: Colors.white, width: 2),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF5367C7)
-                            .withValues(alpha: 0.15),
+                        color: const Color(0xFF5367C7).withValues(alpha: 0.15),
                         blurRadius: 22,
                         offset: const Offset(0, 10),
                       ),
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius:
-                    BorderRadius.circular(AppRadius.sheet),
+                    borderRadius: BorderRadius.circular(AppRadius.sheet),
                     child: AspectRatio(
                       aspectRatio: 354 / 205,
                       child: Image.asset(
                         kWelcomeImage,
                         fit: BoxFit.cover,
                         errorBuilder: (_, error, __) {
-                          debugPrint(
-                            'WELCOME IMAGE ERROR: $error',
-                          );
+                          debugPrint('WELCOME IMAGE ERROR: $error');
 
                           return Container(
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [
-                                  Color(0xFFDCEBFF),
-                                  Color(0xFFE9E4FF),
-                                ],
+                                colors: [Color(0xFFDCEBFF), Color(0xFFE9E4FF)],
                               ),
                             ),
-                            child: Center(
-                              child: LumiMascot(
-                                size: Sz.w(115),
-                              ),
-                            ),
+                            child: Center(child: LumiMascot(size: Sz.w(115))),
                           );
                         },
                       ),
@@ -321,7 +274,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               // =====================================================
               // FEATURE CHIPS
               // =====================================================
-
               _reveal(
                 0.30,
                 0.72,
@@ -359,7 +311,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               // =====================================================
               // WHO ARE YOU?
               // =====================================================
-
               _reveal(
                 0.38,
                 0.78,
@@ -387,18 +338,15 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               // =====================================================
               // LEARNER BUTTON
               // =====================================================
-
               _reveal(
                 0.45,
                 0.86,
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius:
-                    BorderRadius.circular(AppRadius.button),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF4F67D8)
-                            .withValues(alpha: 0.22),
+                        color: const Color(0xFF4F67D8).withValues(alpha: 0.22),
                         blurRadius: 14,
                         offset: const Offset(0, 7),
                       ),
@@ -410,8 +358,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) =>
-                          const LearnerTypeScreen(),
+                          builder: (_) => const LearnerTypeScreen(),
                         ),
                       );
                     },
@@ -424,7 +371,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               // =====================================================
               // GROWN-UP BUTTON
               // =====================================================
-
               _reveal(
                 0.55,
                 0.94,
@@ -432,8 +378,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   padding: EdgeInsets.all(AppSpace.s4),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF1EDFF),
-                    borderRadius:
-                    BorderRadius.circular(AppRadius.button),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                   ),
                   child: SecondaryButton(
                     label: "I'm a grown-up",
@@ -441,8 +386,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) =>
-                          const GrownUpTypeScreen(),
+                          builder: (_) => const GrownUpTypeScreen(),
                         ),
                       );
                     },
@@ -455,7 +399,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               // =====================================================
               // SAFETY MESSAGE
               // =====================================================
-
               _reveal(
                 0.65,
                 1.0,
@@ -474,9 +417,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       child: Text(
                         'Safe · private · designed for every learner',
                         textAlign: TextAlign.center,
-                        style: AppText.caption.c(
-                          const Color(0xFF55916D),
-                        ),
+                        style: AppText.caption.c(const Color(0xFF55916D)),
                       ),
                     ),
                   ],

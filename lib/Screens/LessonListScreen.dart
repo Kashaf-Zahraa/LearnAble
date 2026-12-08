@@ -20,12 +20,10 @@ class LessonListScreen extends StatefulWidget {
   });
 
   @override
-  State<LessonListScreen> createState() =>
-      _LessonListScreenState();
+  State<LessonListScreen> createState() => _LessonListScreenState();
 }
 
-class _LessonListScreenState
-    extends State<LessonListScreen> {
+class _LessonListScreenState extends State<LessonListScreen> {
   List<Map<String, dynamic>> _lessons = [];
 
   bool _isLoading = true;
@@ -44,9 +42,7 @@ class _LessonListScreenState
     });
 
     try {
-      final lessons = await ApiService.getChapterLessons(
-        widget.chapterId,
-      );
+      final lessons = await ApiService.getChapterLessons(widget.chapterId);
 
       if (!mounted) return;
 
@@ -75,8 +71,7 @@ class _LessonListScreenState
         children: [
           AppHeader(
             title: widget.chapterTitle,
-            subtitle:
-            '${widget.subject.name} · Your learning journey',
+            subtitle: '${widget.subject.name} · Your learning journey',
           ),
 
           SizedBox(height: AppSpace.s16),
@@ -88,19 +83,14 @@ class _LessonListScreenState
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Your lessons',
-                  style: AppText.heading.c(Fg.ink),
-                ),
+                child: Text('Your lessons', style: AppText.heading.c(Fg.ink)),
               ),
 
               if (!_isLoading && _error == null)
                 Text(
                   '${_lessons.length} '
-                      '${_lessons.length == 1 ? 'lesson' : 'lessons'}',
-                  style: AppText.label.c(
-                    widget.subject.accent,
-                  ),
+                  '${_lessons.length == 1 ? 'lesson' : 'lessons'}',
+                  style: AppText.label.c(widget.subject.accent),
                 ),
             ],
           ),
@@ -120,12 +110,8 @@ class _LessonListScreenState
       padding: EdgeInsets.all(AppSpace.s14),
       decoration: BoxDecoration(
         color: subject.bg,
-        borderRadius: BorderRadius.circular(
-          AppRadius.sheet,
-        ),
-        border: Border.all(
-          color: subject.accent.withValues(alpha: 0.20),
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
+        border: Border.all(color: subject.accent.withValues(alpha: 0.20)),
       ),
       child: Row(
         children: [
@@ -133,16 +119,13 @@ class _LessonListScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Ready to learn?',
-                  style: AppText.titleLg.c(Fg.ink),
-                ),
+                Text('Ready to learn?', style: AppText.titleLg.c(Fg.ink)),
 
                 SizedBox(height: AppSpace.s8),
 
                 Text(
                   'Every lesson is a new adventure. '
-                      'Choose one and explore!',
+                  'Choose one and explore!',
                   style: AppText.body.c(Fg.ink),
                 ),
               ],
@@ -158,10 +141,7 @@ class _LessonListScreenState
             fit: BoxFit.contain,
             excludeFromSemantics: true,
             errorBuilder: (_, error, stackTrace) {
-              return LumiFace(
-                size: Sz.w(90),
-                color: Colors.white,
-              );
+              return LumiFace(size: Sz.w(90), color: Colors.white);
             },
           ),
         ],
@@ -175,17 +155,14 @@ class _LessonListScreenState
         padding: EdgeInsets.all(AppSpace.s24),
         child: Column(
           children: [
-            const CircularProgressIndicator(
+            CircularProgressIndicator(
               color: Fg.btn,
               semanticsLabel: 'Loading lessons',
             ),
 
             SizedBox(height: AppSpace.s12),
 
-            Text(
-              'Finding your lessons...',
-              style: AppText.body.c(Fg.muted),
-            ),
+            Text('Finding your lessons...', style: AppText.body.c(Fg.muted)),
           ],
         ),
       );
@@ -197,11 +174,7 @@ class _LessonListScreenState
         decoration: Fg.cardDeco(),
         child: Column(
           children: [
-            Icon(
-              Icons.cloud_off_rounded,
-              size: Sz.w(44),
-              color: Fg.muted,
-            ),
+            Icon(Icons.cloud_off_rounded, size: Sz.w(44), color: Fg.muted),
 
             SizedBox(height: AppSpace.s12),
 
@@ -278,23 +251,17 @@ class _LessonListScreenState
     );
   }
 
-  Widget _buildLessonCard(
-      Map<String, dynamic> lesson,
-      int index,
-      ) {
+  Widget _buildLessonCard(Map<String, dynamic> lesson, int index) {
     final subject = widget.subject;
 
-    final title =
-        lesson['lesson_title']?.toString() ?? 'Lesson';
+    final title = lesson['lesson_title']?.toString() ?? 'Lesson';
 
     final hasContent = lesson['has_content'] == true;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(
-          AppRadius.card,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
 
         onTap: () {
           Navigator.push(
@@ -320,9 +287,7 @@ class _LessonListScreenState
                 height: Sz.w(58),
                 decoration: BoxDecoration(
                   color: subject.bg,
-                  borderRadius: BorderRadius.circular(
-                    AppRadius.card,
-                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 child: Icon(
                   Icons.menu_book_rounded,
@@ -335,32 +300,22 @@ class _LessonListScreenState
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Lesson ${index + 1}',
-                      style: AppText.captionBold.c(
-                        subject.accent,
-                      ),
+                      style: AppText.captionBold.c(subject.accent),
                     ),
 
                     SizedBox(height: AppSpace.s4),
 
-                    Text(
-                      title,
-                      style: AppText.heading.c(Fg.ink),
-                    ),
+                    Text(title, style: AppText.heading.c(Fg.ink)),
 
                     SizedBox(height: AppSpace.s6),
 
                     Text(
-                      hasContent
-                          ? 'Ready to explore'
-                          : 'Content coming soon',
-                      style: AppText.caption.c(
-                        Fg.muted,
-                      ),
+                      hasContent ? 'Ready to explore' : 'Content coming soon',
+                      style: AppText.caption.c(Fg.muted),
                     ),
                   ],
                 ),

@@ -23,8 +23,9 @@ class Subject {
     this.premium = false,
   });
 
-  String get meta =>
-      newCount > 0 ? '$journeys journeys · $newCount new' : '$journeys journeys';
+  String get meta => newCount > 0
+      ? '$journeys journeys · $newCount new'
+      : '$journeys journeys';
 }
 
 class SubjectCatalog {

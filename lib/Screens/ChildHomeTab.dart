@@ -51,8 +51,10 @@ class ChildHomeTab extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpace.s4),
-          Text('Your boat is ready for today’s voyage.',
-              style: AppText.body.c(Fg.muted)),
+          Text(
+            'Your boat is ready for today’s voyage.',
+            style: AppText.body.c(Fg.muted),
+          ),
           SizedBox(height: AppSpace.s14),
 
           // ---------------- STATS ----------------
@@ -122,11 +124,15 @@ class ChildHomeTab extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Continue fractions',
-                              style: AppText.heading.c(Fg.ink)),
+                          Text(
+                            'Continue fractions',
+                            style: AppText.heading.c(Fg.ink),
+                          ),
                           SizedBox(height: AppSpace.s2),
-                          Text('Math Island · 8 min',
-                              style: AppText.caption.c(Fg.muted)),
+                          Text(
+                            'Math Island · 8 min',
+                            style: AppText.caption.c(Fg.muted),
+                          ),
                           SizedBox(height: AppSpace.s8),
                           const _Segments(filled: 6, total: 10),
                         ],
@@ -162,8 +168,10 @@ class ChildHomeTab extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Your subject islands',
-                    style: AppText.heading.c(Fg.ink)),
+                child: Text(
+                  'Your subject islands',
+                  style: AppText.heading.c(Fg.ink),
+                ),
               ),
               TextButton(
                 onPressed: onOpenLibrary,
@@ -177,8 +185,7 @@ class ChildHomeTab extends StatelessWidget {
               _IslandCard(
                 subject: s,
                 onTap: () {
-                  if (s.premium ||
-                      !SubjectCatalog.selected.contains(s.id)) {
+                  if (s.premium || !SubjectCatalog.selected.contains(s.id)) {
                     onOpenLibrary();
                     return;
                   }
@@ -186,9 +193,7 @@ class ChildHomeTab extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ChapterScreen(
-                        subject: s,
-                      ),
+                      builder: (_) => ChapterScreen(subject: s),
                     ),
                   );
                 },
@@ -215,16 +220,21 @@ class ChildHomeTab extends StatelessWidget {
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.lightbulb_outline_rounded,
-                      size: AppSize.icon, color: const Color(0xFF37845A)),
+                  child: Icon(
+                    Icons.lightbulb_outline_rounded,
+                    size: AppSize.icon,
+                    color: const Color(0xFF37845A),
+                  ),
                 ),
                 SizedBox(width: AppSpace.s10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Lumi’s tip',
-                          style: AppText.label.c(const Color(0xFF37845A))),
+                      Text(
+                        'Lumi’s tip',
+                        style: AppText.label.c(const Color(0xFF37845A)),
+                      ),
                       SizedBox(height: AppSpace.s2),
                       Text(
                         'Stretch for two minutes after each journey. Your brain loves it!',
@@ -262,11 +272,8 @@ class ChildHomeTab extends StatelessWidget {
         child: Image.asset(
           profile.avatarPath,
           fit: BoxFit.cover,
-          errorBuilder: (_, error, _) => Icon(
-            Icons.person_rounded,
-            size: AppSize.iconLg,
-            color: Fg.muted,
-          ),
+          errorBuilder: (_, error, _) =>
+              Icon(Icons.person_rounded, size: AppSize.iconLg, color: Fg.muted),
         ),
       ),
     );
@@ -403,8 +410,11 @@ class _IslandCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Icon(subject.icon,
-                    size: AppSize.iconSm, color: subject.accent),
+                child: Icon(
+                  subject.icon,
+                  size: AppSize.iconSm,
+                  color: subject.accent,
+                ),
               ),
               SizedBox(width: AppSpace.s8),
               Expanded(
@@ -412,14 +422,18 @@ class _IslandCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(subject.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.label.c(Fg.ink)),
-                    Text('${subject.journeys} journeys',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.caption.c(Fg.muted)),
+                    Text(
+                      subject.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.label.c(Fg.ink),
+                    ),
+                    Text(
+                      '${subject.journeys} journeys',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.c(Fg.muted),
+                    ),
                   ],
                 ),
               ),

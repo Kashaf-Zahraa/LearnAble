@@ -11,10 +11,7 @@ const String kGrownUpImage = 'assets/pngs/grownup.png';
 class GrownUpCheckpointScreen extends StatelessWidget {
   final String grownUpType;
 
-  const GrownUpCheckpointScreen({
-    super.key,
-    required this.grownUpType,
-  });
+  const GrownUpCheckpointScreen({super.key, required this.grownUpType});
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +28,7 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                 height: Sz.w(95),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFDDF5E7)
-                      .withValues(alpha: 0.45),
+                  color: const Color(0xFFDDF5E7).withValues(alpha: 0.45),
                 ),
               ),
             ),
@@ -48,7 +44,7 @@ class GrownUpCheckpointScreen extends StatelessWidget {
               const AppHeader(
                 title: 'Grown-up\ncheckpoint',
                 subtitle:
-                'A parent, guardian, or teacher can set up your safe learning space.',
+                    'A parent, guardian, or teacher can set up your safe learning space.',
               ),
 
               SizedBox(height: AppSpace.s16),
@@ -56,7 +52,6 @@ class GrownUpCheckpointScreen extends StatelessWidget {
               // =================================================
               // MAIN COLORFUL CARD
               // =================================================
-
               Container(
                 padding: EdgeInsets.all(AppSpace.s16),
                 decoration: BoxDecoration(
@@ -69,16 +64,11 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                       Color(0xFFE7F8F1),
                     ],
                   ),
-                  borderRadius:
-                  BorderRadius.circular(AppRadius.sheet),
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 2,
-                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.sheet),
+                  border: Border.all(color: Colors.white, width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF5367C7)
-                          .withValues(alpha: 0.13),
+                      color: const Color(0xFF5367C7).withValues(alpha: 0.13),
                       blurRadius: 22,
                       offset: const Offset(0, 10),
                     ),
@@ -98,21 +88,16 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                         padding: EdgeInsets.all(AppSpace.s6),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.80),
-                          borderRadius:
-                          BorderRadius.circular(AppRadius.sheet),
+                          borderRadius: BorderRadius.circular(AppRadius.sheet),
                         ),
                         child: Image.asset(
                           kGrownUpImage,
                           fit: BoxFit.contain,
                           errorBuilder: (_, error, __) {
-                            debugPrint(
-                              'GROWN-UP IMAGE ERROR: $error',
-                            );
+                            debugPrint('GROWN-UP IMAGE ERROR: $error');
 
                             return Center(
-                              child: LumiFace(
-                                size: AppSize.avatar,
-                              ),
+                              child: LumiFace(size: AppSize.avatar),
                             );
                           },
                         ),
@@ -124,7 +109,6 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                     // =============================================
                     // TITLE
                     // =============================================
-
                     Text(
                       'Pass the device to your grown-up',
                       textAlign: TextAlign.center,
@@ -144,7 +128,6 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                     // =============================================
                     // SMALL INFO CHIPS
                     // =============================================
-
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: AppSpace.s6,
@@ -176,15 +159,14 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                     // =============================================
                     // SIGN UP BUTTON
                     // =============================================
-
                     Container(
                       decoration: BoxDecoration(
-                        borderRadius:
-                        BorderRadius.circular(AppRadius.button),
+                        borderRadius: BorderRadius.circular(AppRadius.button),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF4F67D8)
-                                .withValues(alpha: 0.20),
+                            color: const Color(
+                              0xFF4F67D8,
+                            ).withValues(alpha: 0.20),
                             blurRadius: 14,
                             offset: const Offset(0, 7),
                           ),
@@ -193,12 +175,11 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                       child: PrimaryButton(
                         label: 'Sign up with email',
                         icon: Icons.mail_outline_rounded,
-                        onPressed: () =>
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => SignUpScreen(role: grownUpType),
-                              ),
-                            ),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SignUpScreen(role: grownUpType),
+                          ),
+                        ),
                       ),
                     ),
 
@@ -207,24 +188,20 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                     // =============================================
                     // LOGIN BUTTON
                     // =============================================
-
                     Container(
                       padding: EdgeInsets.all(AppSpace.s4),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1EDFF),
-                        borderRadius:
-                        BorderRadius.circular(AppRadius.button),
+                        borderRadius: BorderRadius.circular(AppRadius.button),
                       ),
                       child: SecondaryButton(
                         label: 'I already have an account',
                         icon: Icons.login_rounded,
-                        onPressed: () =>
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                LoginScreen(role: grownUpType),
-                              ),
-                            ),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => LoginScreen(role: grownUpType),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -236,7 +213,6 @@ class GrownUpCheckpointScreen extends StatelessWidget {
               // =================================================
               // CHILD SAFETY CARD
               // =================================================
-
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: AppSpace.s12,
@@ -244,11 +220,9 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFDDF5E7),
-                  borderRadius:
-                  BorderRadius.circular(AppRadius.card),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(
-                    color: const Color(0xFF37845A)
-                        .withValues(alpha: 0.12),
+                    color: const Color(0xFF37845A).withValues(alpha: 0.12),
                   ),
                 ),
                 child: Row(
@@ -271,21 +245,16 @@ class GrownUpCheckpointScreen extends StatelessWidget {
 
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'A safe place to learn',
-                            style: AppText.label.c(
-                              const Color(0xFF37845A),
-                            ),
+                            style: AppText.label.c(const Color(0xFF37845A)),
                           ),
                           SizedBox(height: AppSpace.s2),
                           Text(
                             'Child-safe · no ads · private by design',
-                            style: AppText.caption.c(
-                              const Color(0xFF55916D),
-                            ),
+                            style: AppText.caption.c(const Color(0xFF55916D)),
                           ),
                         ],
                       ),
@@ -299,11 +268,8 @@ class GrownUpCheckpointScreen extends StatelessWidget {
               // =================================================
               // PRIVACY / CONSENT
               // =================================================
-
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpace.s6,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: AppSpace.s6),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -318,7 +284,7 @@ class GrownUpCheckpointScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'By continuing, you agree to the Terms and confirm '
-                            'grown-up consent. Children never need to enter an email.',
+                        'grown-up consent. Children never need to enter an email.',
                         style: AppText.caption.c(Fg.muted),
                       ),
                     ),
@@ -364,16 +330,9 @@ class _InfoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: AppSize.iconXs,
-            color: foreground,
-          ),
+          Icon(icon, size: AppSize.iconXs, color: foreground),
           SizedBox(width: AppSpace.s4),
-          Text(
-            text,
-            style: AppText.captionBold.c(foreground),
-          ),
+          Text(text, style: AppText.captionBold.c(foreground)),
         ],
       ),
     );

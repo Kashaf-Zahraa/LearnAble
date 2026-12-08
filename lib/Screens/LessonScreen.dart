@@ -38,10 +38,14 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   List<String> _splitContent(String content) {
-    return content.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
-        .trim().split(RegExp(r'\n[ \t]*\n+'))
+    return content
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n')
+        .trim()
+        .split(RegExp(r'\n[ \t]*\n+'))
         .map((part) => part.replaceAll(RegExp(r'\s+'), ' ').trim())
-        .where((part) => part.isNotEmpty).toList();
+        .where((part) => part.isNotEmpty)
+        .toList();
   }
 
   void _changePart(int index) {
@@ -68,9 +72,7 @@ class _LessonScreenState extends State<LessonScreen> {
     });
 
     try {
-      final lesson = await ApiService.getLesson(
-        widget.lessonId,
-      );
+      final lesson = await ApiService.getLesson(widget.lessonId);
 
       if (!mounted) return;
 
@@ -95,12 +97,9 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title =
-        _lesson?['lesson_title']?.toString() ??
-            widget.lessonTitle;
+    final title = _lesson?['lesson_title']?.toString() ?? widget.lessonTitle;
 
-    final chapter =
-        _lesson?['chapter_title']?.toString() ?? '';
+    final chapter = _lesson?['chapter_title']?.toString() ?? '';
 
     return Scaffold(
       backgroundColor: Fg.bg,
@@ -121,13 +120,17 @@ class _LessonScreenState extends State<LessonScreen> {
                   ),
                   SizedBox(height: AppSpace.s12),
                   if (_isLoading || _error != null)
-                    Expanded(child: SingleChildScrollView(child: _buildLessonBody()))
+                    Expanded(
+                      child: SingleChildScrollView(child: _buildLessonBody()),
+                    )
                   else ...[
                     if (_parts.isNotEmpty) ...[
                       Semantics(
                         liveRegion: true,
-                        child: Text('Part ${_partIndex + 1} of ${_parts.length}',
-                            style: AppText.heading.c(Fg.ink)),
+                        child: Text(
+                          'Part ${_partIndex + 1} of ${_parts.length}',
+                          style: AppText.heading.c(Fg.ink),
+                        ),
                       ),
                       SizedBox(height: AppSpace.s8),
                       LinearProgressIndicator(
@@ -148,7 +151,9 @@ class _LessonScreenState extends State<LessonScreen> {
                               _buildWelcomeCard(),
                               SizedBox(height: AppSpace.s12),
                             ],
-                            _buildContentCard(_parts.isEmpty ? '' : _parts[_partIndex]),
+                            _buildContentCard(
+                              _parts.isEmpty ? '' : _parts[_partIndex],
+                            ),
                           ],
                         ),
                       ),
@@ -156,25 +161,46 @@ class _LessonScreenState extends State<LessonScreen> {
                     SizedBox(height: AppSpace.s8),
                     Row(
                       children: [
-                        Expanded(child: OutlinedButton.icon(
-                          onPressed: _lesson?['quiz_available'] == true ? () {
-                            Navigator.push(context, MaterialPageRoute(builder: (_) => QuizScreen(
-                              subjectName: widget.subject.name, lessonId: widget.lessonId,
-                            )));
-                          } : null,
-                          icon: const Icon(Icons.quiz_rounded),
-                          label: const Text('Take Quiz'),
-                        )),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _lesson?['quiz_available'] == true
+                                ? () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => QuizScreen(
+                                          subjectName: widget.subject.name,
+                                          lessonId: widget.lessonId,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                : null,
+                            icon: const Icon(Icons.quiz_rounded),
+                            label: const Text('Take Quiz'),
+                          ),
+                        ),
                         SizedBox(width: AppSpace.s8),
-                        Expanded(child: FilledButton.icon(
-                          onPressed: _lesson?['ai_chat_available'] == true ? () {
-                            Navigator.push(context, MaterialPageRoute(builder: (_) => AITutorScreen(
-                              subject: widget.subject, lessonId: widget.lessonId, lessonTitle: title,
-                            )));
-                          } : null,
-                          icon: const Icon(Icons.chat_bubble_outline_rounded),
-                          label: const Text('Ask Lumi'),
-                        )),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: _lesson?['ai_chat_available'] == true
+                                ? () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => AITutorScreen(
+                                          subject: widget.subject,
+                                          lessonId: widget.lessonId,
+                                          lessonTitle: title,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                : null,
+                            icon: const Icon(Icons.chat_bubble_outline_rounded),
+                            label: const Text('Ask Lumi'),
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -194,12 +220,8 @@ class _LessonScreenState extends State<LessonScreen> {
       padding: EdgeInsets.all(AppSpace.s14),
       decoration: BoxDecoration(
         color: subject.bg,
-        borderRadius: BorderRadius.circular(
-          AppRadius.sheet,
-        ),
-        border: Border.all(
-          color: subject.accent.withValues(alpha: 0.20),
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
+        border: Border.all(color: subject.accent.withValues(alpha: 0.20)),
       ),
       child: Row(
         children: [
@@ -207,16 +229,13 @@ class _LessonScreenState extends State<LessonScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "Let's discover!",
-                  style: AppText.titleLg.c(Fg.ink),
-                ),
+                Text("Let's discover!", style: AppText.titleLg.c(Fg.ink)),
 
                 SizedBox(height: AppSpace.s8),
 
                 Text(
                   'Read, explore and learn something new '
-                      'today. Take your time!',
+                  'today. Take your time!',
                   style: AppText.body.c(Fg.ink),
                 ),
               ],
@@ -232,10 +251,7 @@ class _LessonScreenState extends State<LessonScreen> {
             fit: BoxFit.contain,
             excludeFromSemantics: true,
             errorBuilder: (_, error, stackTrace) {
-              return LumiFace(
-                size: Sz.w(90),
-                color: Colors.white,
-              );
+              return LumiFace(size: Sz.w(90), color: Colors.white);
             },
           ),
         ],
@@ -249,7 +265,7 @@ class _LessonScreenState extends State<LessonScreen> {
         padding: EdgeInsets.all(AppSpace.s24),
         child: Column(
           children: [
-            const CircularProgressIndicator(
+            CircularProgressIndicator(
               color: Fg.btn,
               semanticsLabel: 'Loading lesson',
             ),
@@ -271,11 +287,7 @@ class _LessonScreenState extends State<LessonScreen> {
         decoration: Fg.cardDeco(),
         child: Column(
           children: [
-            Icon(
-              Icons.cloud_off_rounded,
-              size: Sz.w(44),
-              color: Fg.muted,
-            ),
+            Icon(Icons.cloud_off_rounded, size: Sz.w(44), color: Fg.muted),
 
             SizedBox(height: AppSpace.s12),
 
@@ -318,10 +330,7 @@ class _LessonScreenState extends State<LessonScreen> {
               SizedBox(width: AppSpace.s10),
 
               Expanded(
-                child: Text(
-                  "Today's lesson",
-                  style: AppText.heading.c(Fg.ink),
-                ),
+                child: Text("Today's lesson", style: AppText.heading.c(Fg.ink)),
               ),
             ],
           ),

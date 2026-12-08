@@ -8,6 +8,8 @@ import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/screen_shell.dart';
 import 'CreateLearnerProfileScreen.dart';
+import '../Models/onboarding_choice.dart';
+import '../Widgets/app_theme_controller.dart';
 
 const String kPreviewChildImage = 'assets/pngs/create_profile_child.png';
 
@@ -17,8 +19,7 @@ class PreviewSettingsScreen extends StatefulWidget {
   const PreviewSettingsScreen({super.key, required this.preferences});
 
   @override
-  State<PreviewSettingsScreen> createState() =>
-      _PreviewSettingsScreenState();
+  State<PreviewSettingsScreen> createState() => _PreviewSettingsScreenState();
 }
 
 class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
@@ -94,11 +95,21 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
     super.dispose();
   }
 
-  void _confirm() {
+  Future<void> _confirm() async {
     _timer?.cancel();
     _playing = false;
-    LearnerPreferences.current = p;
+
+    await AppThemeController.instance.applyProfileAndPrefs(
+      OnboardingChoice.accessibilityProfile,
+      p,
+    );
+
+    if (!mounted) return;
+
     debugPrint('Preferences: ${p.toMap()}');
+    debugPrint(
+      'Accessibility profile: ${OnboardingChoice.accessibilityProfile}',
+    );
 
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const CreateLearnerProfileScreen()),
@@ -187,8 +198,11 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.favorite_outline_rounded,
-                      size: AppSize.iconXs, color: const Color(0xFFD45B70)),
+                  Icon(
+                    Icons.favorite_outline_rounded,
+                    size: AppSize.iconXs,
+                    color: const Color(0xFFD45B70),
+                  ),
                   SizedBox(width: AppSpace.s4),
                   Flexible(
                     child: Text(
@@ -222,8 +236,11 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
           ),
           child: IconButton(
             padding: EdgeInsets.zero,
-            icon: Icon(Icons.arrow_back_rounded,
-                color: const Color(0xFF5269D8), size: AppSize.icon),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: const Color(0xFF5269D8),
+              size: AppSize.icon,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -235,12 +252,14 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
             color: const Color(0xFFFFF1C9),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Icon(Icons.auto_awesome_rounded,
-              color: const Color(0xFFB47A15), size: AppSize.icon),
+          child: Icon(
+            Icons.auto_awesome_rounded,
+            color: const Color(0xFFB47A15),
+            size: AppSize.icon,
+          ),
         ),
         SizedBox(width: AppSpace.s8),
-        Text('LearnAble',
-            style: AppText.subheading.c(const Color(0xFF4053B5))),
+        Text('LearnAble', style: AppText.subheading.c(const Color(0xFF4053B5))),
       ],
     );
   }
@@ -268,8 +287,7 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Let’s try it! 🎈',
-                    style: AppText.subheading.c(Fg.ink)),
+                Text('Let’s try it! 🎈', style: AppText.subheading.c(Fg.ink)),
                 SizedBox(height: AppSpace.s6),
                 Text(
                   'Tap Listen to see how your lessons will look and sound.',
@@ -310,8 +328,7 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
       color: pal.ink,
     );
     final words = _words;
-    final meta =
-        '${p.pace} pace${p.captionsVisible ? ' · captions' : ''}';
+    final meta = '${p.pace} pace${p.captionsVisible ? ' · captions' : ''}';
 
     return Container(
       padding: EdgeInsets.all(AppSpace.s16),
@@ -334,8 +351,7 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
             spacing: AppSpace.s8,
             runSpacing: AppSpace.s8,
             children: [
-              _pill(Icons.text_fields_rounded, '${p.textSize} text', true,
-                  pal),
+              _pill(Icons.text_fields_rounded, '${p.textSize} text', true, pal),
               _pill(
                 p.narration
                     ? Icons.volume_up_rounded
@@ -364,8 +380,9 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
                   TextSpan(
                     text: i < words.length - 1 ? '${words[i]} ' : words[i],
                     style: TextStyle(
-                      backgroundColor:
-                      i == _word ? const Color(0xFFFFE08A) : null,
+                      backgroundColor: i == _word
+                          ? const Color(0xFFFFE08A)
+                          : null,
                     ),
                   ),
               ],
@@ -377,9 +394,7 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
             children: [
               _listenButton(pal),
               SizedBox(width: AppSpace.s10),
-              Expanded(
-                child: Text(meta, style: AppText.caption.c(pal.muted)),
-              ),
+              Expanded(child: Text(meta, style: AppText.caption.c(pal.muted))),
             ],
           ),
           if (p.captionsVisible) ...[
@@ -466,10 +481,7 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
                 _playing ? 'Pause' : (p.narration ? 'Listen' : 'Read along'),
                 style: AppText.label.c(fg),
               ),
-              if (_playing) ...[
-                SizedBox(width: AppSpace.s8),
-                _waveBars(fg),
-              ],
+              if (_playing) ...[SizedBox(width: AppSpace.s8), _waveBars(fg)],
             ],
           ),
         ),
@@ -487,7 +499,8 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
         for (var i = 0; i < 4; i++)
           Container(
             width: Sz.w(3),
-            height: Sz.w(8) +
+            height:
+                Sz.w(8) +
                 Sz.w(10) * (active && ((_word + i) % 2 == 0) ? 1.0 : 0.3),
             margin: const EdgeInsets.symmetric(horizontal: 1.5),
             decoration: BoxDecoration(
@@ -517,8 +530,11 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.closed_caption_rounded,
-              size: AppSize.iconLg, color: const Color(0xFFFFE08A)),
+          Icon(
+            Icons.closed_caption_rounded,
+            size: AppSize.iconLg,
+            color: const Color(0xFFFFE08A),
+          ),
           SizedBox(width: AppSpace.s10),
           Expanded(
             child: Text(
@@ -565,25 +581,51 @@ class _PreviewSettingsScreenState extends State<PreviewSettingsScreen> {
       if (p.textScale >= 1.15 ||
           p.contrast == 'Strong' ||
           p.simplified != 'Off')
-        const _Tag(Icons.check_rounded, 'Easy to read', Color(0xFFDDF5E7),
-            Color(0xFF37845A)),
+        const _Tag(
+          Icons.check_rounded,
+          'Easy to read',
+          Color(0xFFDDF5E7),
+          Color(0xFF37845A),
+        ),
       if (p.narration)
-        const _Tag(Icons.volume_up_rounded, 'Sounds good', Color(0xFFE5EFFF),
-            Color(0xFF5269D8)),
+        const _Tag(
+          Icons.volume_up_rounded,
+          'Sounds good',
+          Color(0xFFE5EFFF),
+          Color(0xFF5269D8),
+        ),
       if (p.captionsVisible)
-        const _Tag(Icons.closed_caption_rounded, 'Captions on',
-            Color(0xFFFFF1C9), Color(0xFFB47A15)),
+        const _Tag(
+          Icons.closed_caption_rounded,
+          'Captions on',
+          Color(0xFFFFF1C9),
+          Color(0xFFB47A15),
+        ),
       if (p.reducedMotion)
-        const _Tag(Icons.animation_rounded, 'Motion reduced',
-            Color(0xFFE1F7F4), Color(0xFF318B83)),
+        const _Tag(
+          Icons.animation_rounded,
+          'Motion reduced',
+          Color(0xFFE1F7F4),
+          Color(0xFF318B83),
+        ),
       if (p.focusMinutes != null)
-        const _Tag(Icons.timer_outlined, 'Focus breaks', Color(0xFFFFE7EA),
-            Color(0xFFD45B70)),
+        const _Tag(
+          Icons.timer_outlined,
+          'Focus breaks',
+          Color(0xFFFFE7EA),
+          Color(0xFFD45B70),
+        ),
     ];
 
     if (chips.isEmpty) {
-      chips.add(const _Tag(Icons.auto_awesome_rounded, 'Standard look',
-          Color(0xFFF2E9FF), Color(0xFF8A5BD6)));
+      chips.add(
+        const _Tag(
+          Icons.auto_awesome_rounded,
+          'Standard look',
+          Color(0xFFF2E9FF),
+          Color(0xFF8A5BD6),
+        ),
+      );
     }
 
     return Wrap(

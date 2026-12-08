@@ -1,29 +1,46 @@
 import 'package:flutter/material.dart';
 
 import 'app_sizes.dart';
+import 'app_theme_controller.dart';
 
-/// Figma colors (ek jagah, sab screens ke liye)
+/// Figma colors. They now follow dark mode AND the Color Contrast setting.
+///
+/// NOTE: `bg`, `ink`, `muted`, `blue`, `btn`, `border`, `chipBg` are getters now,
+/// so they can no longer be used inside a `const` expression. If the analyzer
+/// complains somewhere, just remove that `const`. `tint` stays const.
 class Fg {
-  static const bg = Color(0xFFEEF7FF);
-  static const ink = Color(0xFF172B4D);
-  static const muted = Color(0xFF60708F);
-  static const blue = Color(0xFF3145B3);
-  static const btn = Color(0xFF4C63D9);
+  static FgPalette get _p => AppThemeController.instance.palette;
+
+  static Color get bg => _p.bg;
+  static Color get surface => _p.surface;
+  static Color get ink => _p.ink;
+  static Color get muted => _p.muted;
+  static Color get blue => _p.blue;
+  static Color get btn => _p.btn;
+  static Color get onBtn => _p.onBtn;
+  static Color get border => _p.border;
+  static Color get chipBg => _p.chipBg;
+  static double get borderWidth => _p.borderWidth;
+
+  /// Kept const so it still works as a default parameter value.
   static const tint = Color(0xFFE8EBFF);
-  static const border = Color(0xFFD8E6F3);
-  static const chipBg = Color(0xFFF7FBFF);
+
+  /// Same as [tint] but adapts to dark mode / contrast.
+  static Color get tintAdaptive => _p.tint;
 
   static BoxDecoration cardDeco() => BoxDecoration(
-    color: Colors.white,
+    color: surface,
     borderRadius: BorderRadius.circular(AppRadius.card),
-    border: Border.all(color: border),
-    boxShadow: const [
-      BoxShadow(
-        color: Color(0x1822466A),
-        blurRadius: 24,
-        offset: Offset(0, 8),
-      ),
-    ],
+    border: Border.all(color: border, width: borderWidth),
+    boxShadow: _p.dark
+        ? const []
+        : const [
+            BoxShadow(
+              color: Color(0x1822466A),
+              blurRadius: 24,
+              offset: Offset(0, 8),
+            ),
+          ],
   );
 }
 
@@ -80,35 +97,41 @@ class AppHeader extends StatelessWidget {
           children: [
             if (showBack) ...[
               Material(
-                color: Colors.white,
+                color: Fg.surface,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.card)),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  side: BorderSide(color: Fg.border, width: Fg.borderWidth),
+                ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   onTap: () => Navigator.of(context).maybePop(),
                   child: SizedBox(
                     width: AppSize.iconBtn,
                     height: AppSize.iconBtn,
-                    child: Icon(Icons.arrow_back,
-                        size: AppSize.icon, color: Fg.blue),
+                    child: Icon(
+                      Icons.arrow_back,
+                      size: AppSize.icon,
+                      color: Fg.blue,
+                    ),
                   ),
                 ),
               ),
               SizedBox(width: AppSpace.s10),
             ],
-            Expanded(
-              child: Text(title, style: AppText.title.c(Fg.ink)),
-            ),
+            Expanded(child: Text(title, style: AppText.title.c(Fg.ink))),
             SizedBox(width: AppSpace.s10),
             Material(
-              color: Colors.white,
+              color: Fg.surface,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.card)),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                side: BorderSide(color: Fg.border, width: Fg.borderWidth),
+              ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                      content: Text('Accessibility tools jald aa rahe hain')),
+                    content: Text('Accessibility tools jald aa rahe hain'),
+                  ),
                 ),
                 child: SizedBox(
                   height: AppSize.iconBtn,
@@ -117,8 +140,11 @@ class AppHeader extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.accessibility_new_rounded,
-                            size: AppSize.icon, color: Fg.blue),
+                        Icon(
+                          Icons.accessibility_new_rounded,
+                          size: AppSize.icon,
+                          color: Fg.blue,
+                        ),
                         SizedBox(width: AppSpace.s6),
                         Text('Tools', style: AppText.captionBold.c(Fg.blue)),
                       ],
@@ -147,27 +173,32 @@ class LumiFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = size / 62;
+    final faceColor = color == Fg.tint ? Fg.tintAdaptive : color;
 
     Widget eye() => Container(
       width: 15 * k,
       height: 15 * k,
-      decoration:
-      const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
+      decoration: const BoxDecoration(
+        color: Colors.black,
+        shape: BoxShape.circle,
+      ),
       alignment: const Alignment(0.45, -0.45),
       child: Container(
         width: 5 * k,
         height: 5 * k,
         decoration: const BoxDecoration(
-            color: Colors.white, shape: BoxShape.circle),
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
       ),
     );
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+      duration: AppMotion.d(const Duration(milliseconds: 250)),
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color,
+        color: faceColor,
         shape: BoxShape.circle,
         boxShadow: const [
           BoxShadow(
@@ -199,8 +230,9 @@ class LumiFace extends StatelessWidget {
                 margin: EdgeInsets.only(top: 4 * k),
                 decoration: BoxDecoration(
                   color: Colors.black,
-                  borderRadius:
-                  BorderRadius.vertical(bottom: Radius.circular(6 * k)),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(6 * k),
+                  ),
                 ),
               ),
               SizedBox(width: 3 * k),
