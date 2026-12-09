@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'ChapterScreen.dart';
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
+import '../Widgets/available_subjects_builder.dart';
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/layout_helpers.dart';
@@ -17,14 +18,33 @@ class SubjectLibraryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AvailableSubjectsBuilder(builder: _content);
+  }
+
+  Widget _content(BuildContext context) {
     final profile = LearnerProfile.current;
     final mine = SubjectCatalog.selected;
+    final gradeSubjects = SubjectCatalog.forGrade;
 
-    // Bachay ke chune hue subjects sab se upar
+    // Bachay ke chune hue subjects sab se upar (sirf us ki grade ke)
     final ordered = [
-      ...SubjectCatalog.all.where((s) => mine.contains(s.id)),
-      ...SubjectCatalog.all.where((s) => !mine.contains(s.id)),
+      ...gradeSubjects.where((s) => mine.contains(s.id)),
+      ...gradeSubjects.where((s) => !mine.contains(s.id)),
     ];
+
+    if (ordered.isEmpty) {
+      return TabScroll(
+        child: Padding(
+          padding: EdgeInsets.only(top: AppSpace.s24),
+          child: Text(
+            'Lessons for ${profile.grade} are coming soon.',
+            textAlign: TextAlign.center,
+            style: AppText.body.c(Fg.muted),
+          ),
+        ),
+      );
+    }
+
     final rec = ordered.first;
 
     return TabScroll(

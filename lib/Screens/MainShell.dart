@@ -67,6 +67,7 @@ class _MainShellState extends State<MainShell> {
       );
 
       SubjectCatalog.selected = {};
+      SubjectCatalog.available = null;
       LearnerPreferences.current = const LearnerPreferences();
 
       Navigator.of(context).pushAndRemoveUntil(

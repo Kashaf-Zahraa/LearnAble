@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../Services/api_service.dart';
+
 class Subject {
   final String id;
   final String name;
@@ -99,4 +101,22 @@ class SubjectCatalog {
 
   static List<Subject> get mine =>
       all.where((s) => selected.contains(s.id)).toList();
+
+  /// Subject ids that have content for the learner's grade.
+  /// null = abhi server se load nahi hue.
+  static Set<String>? available;
+
+  /// Sirf learner ki grade ke subjects (catalog ki tarteeb mein).
+  static List<Subject> get forGrade {
+    final a = available;
+
+    if (a == null) return const [];
+
+    return all.where((s) => a.contains(s.id)).toList();
+  }
+
+  /// Server se learner ki grade ke subjects mangwata hai.
+  static Future<void> loadAvailable() async {
+    available = (await ApiService.getAvailableSubjects()).toSet();
+  }
 }

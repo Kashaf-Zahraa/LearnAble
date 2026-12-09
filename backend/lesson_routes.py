@@ -21,6 +21,37 @@ from learning_access import (
 router = APIRouter(tags=["Learning Content"])
 
 
+@router.get("/learners/me/available-subjects")
+def get_available_subjects(
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
+):
+    """Subjects that have content for the learner's own grade."""
+    learner = require_learning_user(user, db)
+
+    rows = db.execute(
+        text("""
+            SELECT DISTINCT s.subject_id, s.subject_name
+            FROM courses c
+            JOIN subjects s ON s.subject_id = c.subject_id
+            WHERE c.grade = :grade
+            ORDER BY s.subject_name
+        """),
+        {"grade": learner.grade or ""},
+    ).mappings().all()
+
+    return {
+        "grade": learner.grade,
+        "subjects": [
+            {
+                "subject_id": row["subject_id"],
+                "subject_name": row["subject_name"],
+            }
+            for row in rows
+        ],
+    }
+
+
 @router.get("/subjects/{subject_id}/chapters")
 def get_subject_chapters(
         subject_id: str,
@@ -65,17 +96,19 @@ def get_subject_chapters(
             JOIN chapters ch ON ch.topic_id = t.id
             LEFT JOIN lessons l ON l.chapter_id = ch.id
             WHERE c.subject_id = :subject_id
+              AND c.grade = :grade
             GROUP BY
-                ch.id, ch.title,
+                ch.id, ch.title, ch.sort_order,
                 t.id, t.title,
                 c.id, c.title
             ORDER BY
                 c.title,
                 t.title,
+                ch.sort_order,
                 ch.title,
                 ch.id
         """),
-        {"subject_id": subject_id},
+        {"subject_id": subject_id, "grade": learner.grade or ""},
     ).mappings().all()
 
     return {
@@ -122,7 +155,7 @@ def get_chapter_lessons(
                 ) AS has_content
             FROM lessons l
             WHERE l.chapter_id = :chapter_id
-            ORDER BY l.title, l.id
+            ORDER BY l.sort_order, l.title, l.id
         """),
         {"chapter_id": chapter_id},
     ).mappings().all()

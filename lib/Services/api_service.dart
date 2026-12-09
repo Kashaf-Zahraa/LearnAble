@@ -171,6 +171,16 @@ class ApiService {
   static Future<void> saveSubjects(List<String> ids) =>
       _send('PUT', '/learners/me/subjects', {'subjects': ids});
 
+  /// Subject ids that have content for the learner's own grade.
+  static Future<List<String>> getAvailableSubjects() async {
+    final r = await _send('GET', '/learners/me/available-subjects');
+
+    return [
+      for (final s in r['subjects'] as List)
+        (s as Map<String, dynamic>)['subject_id'] as String,
+    ];
+  }
+
   // ============================================================
   // QUIZ (Emaan/Wasara ka hissa, ab Firebase token ke saath)
   // Learner ki ID server token se pehchanta hai, app se nahi bhejni.

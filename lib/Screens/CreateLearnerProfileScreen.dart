@@ -44,9 +44,7 @@ class _CreateLearnerProfileScreenState
     'Grade 3',
     'Grade 4',
     'Grade 5',
-    'Grade 6',
-    'Grade 7',
-    'Grade 8',
+    // Grade 6, 7, 8: content baad mein, tab yahan wapas jod dena.
   ];
 
   // ============================================================

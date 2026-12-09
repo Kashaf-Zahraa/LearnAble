@@ -17,9 +17,44 @@ class ChooseSubjectsScreen extends StatefulWidget {
 }
 
 class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
-  final Set<String> _picked = {...SubjectCatalog.selected};
+  final Set<String> _picked = {};
 
-  bool _saving = false; // NEW
+  bool _saving = false;
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSubjects();
+  }
+
+  /// Sirf learner ki grade ke subjects server se laata hai.
+  Future<void> _loadSubjects() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+
+    try {
+      await SubjectCatalog.loadAvailable();
+
+      final allowed = SubjectCatalog.available ?? {};
+
+      _picked
+        ..clear()
+        ..addAll(SubjectCatalog.selected.where(allowed.contains));
+    } catch (e) {
+      debugPrint('Load available subjects failed: $e');
+      _failed = true;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _loading = false;
+    });
+  }
 
   void _toggle(String id) {
     setState(() {
@@ -27,25 +62,22 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
     });
   }
 
-  // CHANGED: ab async hai, subjects server par save hote hain
-  Future<void> _finish({bool skip = false}) async {
+  // Subjects server par save hote hain
+  Future<void> _finish() async {
     if (_saving) return;
 
-    if (!skip && _picked.isEmpty) {
+    if (_picked.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pick at least one subject, or tap Skip.'),
-        ),
+        const SnackBar(content: Text('Please pick at least one subject.')),
       );
       return;
     }
 
     _saving = true;
 
-    SubjectCatalog.selected = skip ? {} : {..._picked};
-    debugPrint('Subjects: ${SubjectCatalog.selected}');
+    SubjectCatalog.selected = {..._picked};
 
-    // NEW: PostgreSQL mein save
+    // PostgreSQL mein save
     try {
       await ApiService.saveSubjects(SubjectCatalog.selected.toList());
     } catch (e) {
@@ -158,14 +190,43 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
                 ),
               ),
               SizedBox(height: AppSpace.s16),
-              twoColumnGrid([
-                for (final s in SubjectCatalog.all)
-                  _SubjectPickCard(
-                    subject: s,
-                    selected: _picked.contains(s.id),
-                    onTap: () => _toggle(s.id),
+              if (_loading)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpace.s24),
+                  child: const Center(child: CircularProgressIndicator()),
+                )
+              else if (_failed)
+                Column(
+                  children: [
+                    Text(
+                      'Could not load your subjects.',
+                      textAlign: TextAlign.center,
+                      style: AppText.body.c(Fg.muted),
+                    ),
+                    TextButton(
+                      onPressed: _loadSubjects,
+                      child: Text('Try again', style: AppText.label.c(Fg.blue)),
+                    ),
+                  ],
+                )
+              else if (SubjectCatalog.forGrade.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpace.s24),
+                  child: Text(
+                    'Lessons for ${LearnerProfile.current.grade} are coming soon.',
+                    textAlign: TextAlign.center,
+                    style: AppText.body.c(Fg.muted),
                   ),
-              ]),
+                )
+              else
+                twoColumnGrid([
+                  for (final s in SubjectCatalog.forGrade)
+                    _SubjectPickCard(
+                      subject: s,
+                      selected: _picked.contains(s.id),
+                      onTap: () => _toggle(s.id),
+                    ),
+                ]),
               SizedBox(height: AppSpace.s18),
               Container(
                 decoration: BoxDecoration(
@@ -181,16 +242,10 @@ class _ChooseSubjectsScreenState extends State<ChooseSubjectsScreen> {
                 child: PrimaryButton(
                   label: 'Start my adventure',
                   icon: Icons.rocket_launch_outlined,
-                  onPressed: () => _finish(),
+                  onPressed: _loading || _failed ? () {} : () => _finish(),
                 ),
               ),
-              SizedBox(height: AppSpace.s6),
-              Center(
-                child: TextButton(
-                  onPressed: () => _finish(skip: true),
-                  child: Text('Skip for now', style: AppText.label.c(Fg.blue)),
-                ),
-              ),
+              SizedBox(height: AppSpace.s12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

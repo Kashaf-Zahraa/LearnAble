@@ -51,6 +51,25 @@ def require_subject_access(
         )
 
 
+def require_grade_access(
+        db: Session,
+        learner_id: UUID,
+        course_grade: str | None,
+) -> None:
+    """Grade-specific content is only for learners of that grade."""
+
+    if course_grade is None:
+        return
+
+    learner = db.get(Learner, learner_id)
+
+    if learner is None or learner.grade != course_grade:
+        raise HTTPException(
+            status_code=403,
+            detail="This content is not available for your grade.",
+        )
+
+
 def require_chapter_access(
         db: Session,
         learner_id: UUID,
@@ -67,7 +86,8 @@ def require_chapter_access(
                 t.title AS topic_title,
                 c.id AS course_id,
                 c.title AS course_title,
-                c.subject_id
+                c.subject_id,
+                c.grade AS course_grade
             FROM chapters ch
             JOIN topics t ON t.id = ch.topic_id
             JOIN courses c ON c.id = t.course_id
@@ -86,6 +106,12 @@ def require_chapter_access(
         db,
         learner_id,
         chapter["subject_id"],
+    )
+
+    require_grade_access(
+        db,
+        learner_id,
+        chapter["course_grade"],
     )
 
     return dict(chapter)
@@ -110,7 +136,8 @@ def require_lesson_access(
                 t.title AS topic_title,
                 c.id AS course_id,
                 c.title AS course_title,
-                c.subject_id
+                c.subject_id,
+                c.grade AS course_grade
             FROM lessons l
             JOIN chapters ch ON ch.id = l.chapter_id
             JOIN topics t ON t.id = ch.topic_id
@@ -130,6 +157,12 @@ def require_lesson_access(
         db,
         learner_id,
         lesson["subject_id"],
+    )
+
+    require_grade_access(
+        db,
+        learner_id,
+        lesson["course_grade"],
     )
 
     return dict(lesson)

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
+import '../Widgets/available_subjects_builder.dart';
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
 import '../Widgets/layout_helpers.dart';
@@ -26,10 +27,18 @@ class ChildHomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AvailableSubjectsBuilder(builder: _content);
+  }
+
+  Widget _content(BuildContext context) {
     final profile = LearnerProfile.current;
-    final subjects = SubjectCatalog.mine.isEmpty
-        ? SubjectCatalog.all.take(4).toList()
-        : SubjectCatalog.mine;
+    final gradeSubjects = SubjectCatalog.forGrade;
+    final picked = gradeSubjects
+        .where((s) => SubjectCatalog.selected.contains(s.id))
+        .toList();
+    final subjects = picked.isEmpty
+        ? gradeSubjects.take(4).toList()
+        : picked;
 
     return TabScroll(
       child: Column(
