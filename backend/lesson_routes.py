@@ -206,6 +206,23 @@ def get_lesson(
         },
     ).scalar()
 
+    # Check the authenticated learner's completion status.
+    is_completed = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM progress
+                WHERE learner_id = :learner_id
+                  AND lesson_id = :lesson_id
+                  AND status = 'completed'
+            )
+        """),
+        {
+            "learner_id": learner.user_id,
+            "lesson_id": lesson_id,
+        },
+    ).scalar()
+
     content = lesson["canonical_content"] or ""
 
     return {
@@ -220,4 +237,5 @@ def get_lesson(
         "ai_chat_available": bool(content.strip()),
         "quiz_available": question_count > 0,
         "quiz_question_count": question_count,
+        "is_completed": bool(is_completed),
     }

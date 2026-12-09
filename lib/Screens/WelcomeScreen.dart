@@ -67,7 +67,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: AppSize.iconXs, color: foreground),
+
           SizedBox(width: AppSpace.s4),
+
           Text(label, style: AppText.captionBold.c(foreground)),
         ],
       ),
@@ -158,8 +160,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           width: 1,
                         ),
                       ),
-                      child: SizedBox(
-                        height: Sz.w(110),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: Sz.w(110)),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -169,6 +171,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                             Expanded(
                               child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -198,7 +201,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               height: Sz.w(115),
                               fit: BoxFit.contain,
                               alignment: Alignment.bottomCenter,
-                              errorBuilder: (_, error, __) {
+                              errorBuilder: (_, error, _) {
                                 debugPrint('WELCOME CHILD IMAGE ERROR: $error');
 
                                 return SizedBox(
@@ -251,7 +254,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       child: Image.asset(
                         kWelcomeImage,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, error, __) {
+                        errorBuilder: (_, error, _) {
                           debugPrint('WELCOME IMAGE ERROR: $error');
 
                           return Container(

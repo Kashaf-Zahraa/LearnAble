@@ -1,5 +1,6 @@
 from typing import Literal, Optional, List
 from uuid import UUID
+from progress_routes import router as progress_router
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,6 +24,7 @@ app = FastAPI(title="LearnAble API")
 app.include_router(lesson_router)
 app.include_router(ai_router)
 app.include_router(dashboard_router)
+app.include_router(progress_router)
 
 # Necessary for web, not needed for ANdroid
 app.add_middleware(

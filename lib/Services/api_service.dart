@@ -243,6 +243,22 @@ class ApiService {
   }
 
   // ============================================================
+  // LEARNER PROGRESS AND DASHBOARD STATISTICS
+  // ============================================================
+
+  static Future<Map<String, dynamic>> getDashboardStats() async {
+    final r = await _send('GET', '/learners/me/dashboard-stats');
+
+    return Map<String, dynamic>.from(r);
+  }
+
+  static Future<Map<String, dynamic>> completeLesson(String lessonId) async {
+    final r = await _send('POST', '/lessons/$lessonId/complete');
+
+    return Map<String, dynamic>.from(r);
+  }
+
+  // ============================================================
   // PARENT / TEACHER DASHBOARDS
   // ============================================================
 

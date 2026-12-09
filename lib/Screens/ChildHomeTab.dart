@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
+import '../Services/api_service.dart';
 import '../Widgets/available_subjects_builder.dart';
 import '../Widgets/app_sizes.dart';
 import '../Widgets/app_widgets.dart';
@@ -9,21 +10,123 @@ import '../Widgets/layout_helpers.dart';
 import '../Widgets/screen_shell.dart';
 import 'ChapterScreen.dart';
 
-class ChildHomeTab extends StatelessWidget {
+class ChildHomeTab extends StatefulWidget {
   final VoidCallback onOpenLibrary;
 
   const ChildHomeTab({super.key, required this.onOpenLibrary});
 
+  @override
+  State<ChildHomeTab> createState() => _ChildHomeTabState();
+}
+
+class _ChildHomeTabState extends State<ChildHomeTab> {
+  Map<String, dynamic>? _stats;
+
+  bool _loadingStats = true;
+  String? _statsError;
+
+  // =============================================================
+  // INITIALIZATION
+  // =============================================================
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  // =============================================================
+  // FETCH REAL DASHBOARD STATISTICS
+  // =============================================================
+
+  Future<void> _loadStats() async {
+    if (!mounted) return;
+
+    setState(() {
+      _loadingStats = true;
+      _statsError = null;
+    });
+
+    try {
+      final stats = await ApiService.getDashboardStats();
+
+      if (!mounted) return;
+
+      setState(() {
+        _stats = stats;
+        _loadingStats = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _stats = null;
+        _loadingStats = false;
+        _statsError = 'Unable to load your learning statistics.';
+      });
+    }
+  }
+
+  // =============================================================
+  // STATISTIC VALUES
+  // =============================================================
+
+  String _statValue(String key) {
+    if (_loadingStats) return '...';
+
+    return _stats?[key]?.toString() ?? '—';
+  }
+
+  String get _dailyQuest {
+    if (_loadingStats) return '...';
+
+    final completed = _stats?['daily_quest_completed'];
+    final target = _stats?['daily_quest_target'];
+
+    if (completed == null || target == null) {
+      return '—';
+    }
+
+    return '$completed/$target';
+  }
+
+  // =============================================================
+  // GREETING
+  // =============================================================
+
   String _greeting() {
     final h = DateTime.now().hour;
+
     if (h < 12) return 'Good morning';
     if (h < 17) return 'Good afternoon';
+
     return 'Good evening';
   }
 
-  void _soon(BuildContext context, String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  // =============================================================
+  // SUBJECT NAVIGATION
+  // =============================================================
+
+  Future<void> _openSubject(Subject subject) async {
+    if (subject.premium || !SubjectCatalog.selected.contains(subject.id)) {
+      widget.onOpenLibrary();
+      return;
+    }
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ChapterScreen(subject: subject)),
+    );
+
+    if (!mounted) return;
+
+    // Refresh statistics after returning from lessons or quizzes.
+    await _loadStats();
   }
+
+  // =============================================================
+  // MAIN BUILD
+  // =============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -32,78 +135,111 @@ class ChildHomeTab extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     final profile = LearnerProfile.current;
+
     final gradeSubjects = SubjectCatalog.forGrade;
+
     final picked = gradeSubjects
         .where((s) => SubjectCatalog.selected.contains(s.id))
         .toList();
-    final subjects = picked.isEmpty
-        ? gradeSubjects.take(4).toList()
-        : picked;
+
+    final subjects = picked.isEmpty ? gradeSubjects.take(4).toList() : picked;
 
     return TabScroll(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // ---------------- HEADER ----------------
+
           Row(
             children: [
               _avatar(profile),
+
               SizedBox(width: AppSpace.s10),
+
               Expanded(
                 child: Text(
                   '${_greeting()}, ${profile.nickname}!',
                   style: AppText.title.c(Fg.ink),
                 ),
               ),
+
               SizedBox(width: AppSpace.s8),
+
               const ToolsChip(),
             ],
           ),
+
           SizedBox(height: AppSpace.s4),
+
           Text(
             'Your boat is ready for today’s voyage.',
             style: AppText.body.c(Fg.muted),
           ),
+
           SizedBox(height: AppSpace.s14),
 
-          // ---------------- STATS ----------------
-          // Abhi sample numbers. Baad mein learner_progress table se.
-          Row(
-            children: [
-              const Expanded(
-                child: _StatCard(
-                  icon: Icons.local_fire_department_rounded,
-                  bg: Color(0xFFFFF1C9),
-                  fg: Color(0xFFB47A15),
-                  count: 6,
-                  label: 'day streak',
+          // ---------------- DYNAMIC STATS ----------------
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.local_fire_department_rounded,
+                    bg: const Color(0xFFFFF1C9),
+                    fg: const Color(0xFFB47A15),
+                    text: _statValue('streak_days'),
+                    label: 'day streak',
+                  ),
                 ),
-              ),
-              SizedBox(width: AppSpace.s10),
-              const Expanded(
-                child: _StatCard(
-                  icon: Icons.star_rounded,
-                  bg: Color(0xFFF2E9FF),
-                  fg: Color(0xFF8A5BD6),
-                  count: 284,
-                  label: 'stars',
+
+                SizedBox(width: AppSpace.s10),
+
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.star_rounded,
+                    bg: const Color(0xFFF2E9FF),
+                    fg: const Color(0xFF8A5BD6),
+                    text: _statValue('total_stars'),
+                    label: 'stars',
+                  ),
                 ),
-              ),
-              SizedBox(width: AppSpace.s10),
-              const Expanded(
-                child: _StatCard(
-                  icon: Icons.track_changes_rounded,
-                  bg: Color(0xFFE1F7F4),
-                  fg: Color(0xFF318B83),
-                  text: '2/3',
-                  label: 'daily quest',
+
+                SizedBox(width: AppSpace.s10),
+
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.track_changes_rounded,
+                    bg: const Color(0xFFE1F7F4),
+                    fg: const Color(0xFF318B83),
+                    text: _dailyQuest,
+                    label: 'daily quest',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+
+          // ---------------- STATISTICS ERROR ----------------
+          if (_statsError != null) ...[
+            SizedBox(height: AppSpace.s8),
+
+            Text(
+              _statsError!,
+              textAlign: TextAlign.center,
+              style: AppText.caption.c(Fg.muted),
+            ),
+
+            TextButton.icon(
+              onPressed: _loadStats,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Try again'),
+            ),
+          ],
+
           SizedBox(height: AppSpace.s14),
 
-          // ---------------- CONTINUE CARD ----------------
+          // ---------------- LEARNING CARD ----------------
           Container(
             padding: EdgeInsets.all(AppSpace.s14),
             decoration: BoxDecoration(
@@ -128,28 +264,44 @@ class ChildHomeTab extends StatelessWidget {
                 Row(
                   children: [
                     LumiFace(size: Sz.w(54), color: Colors.white),
+
                     SizedBox(width: AppSpace.s12),
+
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Continue fractions',
+                            'Continue your learning',
                             style: AppText.heading.c(Fg.ink),
                           ),
-                          SizedBox(height: AppSpace.s2),
+
+                          SizedBox(height: AppSpace.s4),
+
                           Text(
-                            'Math Island · 8 min',
+                            'Explore your subjects and discover '
+                            'something new today.',
                             style: AppText.caption.c(Fg.muted),
                           ),
-                          SizedBox(height: AppSpace.s8),
-                          const _Segments(filled: 6, total: 10),
+
+                          if (!_loadingStats &&
+                              _stats?['completed_lessons'] != null) ...[
+                            SizedBox(height: AppSpace.s8),
+
+                            Text(
+                              '${_stats!['completed_lessons']} '
+                              'lessons completed',
+                              style: AppText.label.c(Fg.blue),
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ],
                 ),
+
                 SizedBox(height: AppSpace.s14),
+
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.button),
@@ -162,15 +314,15 @@ class ChildHomeTab extends StatelessWidget {
                     ],
                   ),
                   child: PrimaryButton(
-                    label: 'Sail to lesson',
+                    label: 'Explore lessons',
                     icon: Icons.navigation_outlined,
-                    onPressed: () =>
-                        _soon(context, 'Lesson screen jald aa rahi hai'),
+                    onPressed: widget.onOpenLibrary,
                   ),
                 ),
               ],
             ),
           ),
+
           SizedBox(height: AppSpace.s18),
 
           // ---------------- SUBJECT ISLANDS ----------------
@@ -182,32 +334,21 @@ class ChildHomeTab extends StatelessWidget {
                   style: AppText.heading.c(Fg.ink),
                 ),
               ),
+
               TextButton(
-                onPressed: onOpenLibrary,
+                onPressed: widget.onOpenLibrary,
                 child: Text('See all', style: AppText.label.c(Fg.blue)),
               ),
             ],
           ),
+
           SizedBox(height: AppSpace.s6),
+
           twoColumnGrid([
             for (final s in subjects)
-              _IslandCard(
-                subject: s,
-                onTap: () {
-                  if (s.premium || !SubjectCatalog.selected.contains(s.id)) {
-                    onOpenLibrary();
-                    return;
-                  }
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ChapterScreen(subject: s),
-                    ),
-                  );
-                },
-              ),
+              _IslandCard(subject: s, onTap: () => _openSubject(s)),
           ]),
+
           SizedBox(height: AppSpace.s16),
 
           // ---------------- LUMI TIP ----------------
@@ -235,7 +376,9 @@ class ChildHomeTab extends StatelessWidget {
                     color: const Color(0xFF37845A),
                   ),
                 ),
+
                 SizedBox(width: AppSpace.s10),
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,9 +387,12 @@ class ChildHomeTab extends StatelessWidget {
                         'Lumi’s tip',
                         style: AppText.label.c(const Color(0xFF37845A)),
                       ),
+
                       SizedBox(height: AppSpace.s2),
+
                       Text(
-                        'Stretch for two minutes after each journey. Your brain loves it!',
+                        'Stretch for two minutes after each '
+                        'journey. Your brain loves it!',
                         style: AppText.caption.c(const Color(0xFF55916D)),
                       ),
                     ],
@@ -259,6 +405,10 @@ class ChildHomeTab extends StatelessWidget {
       ),
     );
   }
+
+  // =============================================================
+  // LEARNER AVATAR
+  // =============================================================
 
   Widget _avatar(LearnerProfile profile) {
     return Container(
@@ -297,17 +447,15 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final Color bg;
   final Color fg;
-  final int? count;
-  final String? text;
+  final String text;
   final String label;
 
   const _StatCard({
     required this.icon,
     required this.bg,
     required this.fg,
+    required this.text,
     required this.label,
-    this.count,
-    this.text,
   });
 
   @override
@@ -320,7 +468,7 @@ class _StatCard extends StatelessWidget {
     );
 
     return Container(
-      height: Sz.w(98),
+      constraints: BoxConstraints(minHeight: Sz.w(98)),
       padding: EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: bg,
@@ -328,59 +476,20 @@ class _StatCard extends StatelessWidget {
         border: Border.all(color: fg.withValues(alpha: 0.15)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Icon(icon, size: AppSize.iconLg, color: fg),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (count != null)
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: count!),
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeOut,
-                  builder: (_, v, _) => Text('$v', style: valueStyle),
-                )
-              else
-                Text(text ?? '', style: valueStyle),
-              SizedBox(height: AppSpace.s2),
-              Text(label, style: AppText.caption.c(Fg.muted)),
-            ],
-          ),
+
+          SizedBox(height: AppSpace.s6),
+
+          Text(text, style: valueStyle),
+
+          SizedBox(height: AppSpace.s2),
+
+          Text(label, style: AppText.caption.c(Fg.muted)),
         ],
       ),
-    );
-  }
-}
-
-// =============================================================
-// PROGRESS SEGMENTS
-// =============================================================
-
-class _Segments extends StatelessWidget {
-  final int filled;
-  final int total;
-
-  const _Segments({required this.filled, required this.total});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: List.generate(total, (i) {
-        return Expanded(
-          child: Container(
-            height: Sz.w(8),
-            margin: EdgeInsets.symmetric(horizontal: Sz.w(1.5)),
-            decoration: BoxDecoration(
-              color: i < filled
-                  ? const Color(0xFF1FB5A5)
-                  : const Color(0xFFD5E3F0),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-          ),
-        );
-      }),
     );
   }
 }
@@ -425,7 +534,9 @@ class _IslandCard extends StatelessWidget {
                   color: subject.accent,
                 ),
               ),
+
               SizedBox(width: AppSpace.s8),
+
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -437,6 +548,7 @@ class _IslandCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.label.c(Fg.ink),
                     ),
+
                     Text(
                       '${subject.journeys} journeys',
                       maxLines: 1,

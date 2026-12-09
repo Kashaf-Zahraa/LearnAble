@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../Widgets/app_sizes.dart';
 import '../Widgets/screen_shell.dart';
+import 'RewardsTab.dart';
 
 import '../Models/learner_profile.dart';
 import '../Models/subject.dart';
@@ -112,16 +113,7 @@ class _MainShellState extends State<MainShell> {
       const SubjectLibraryTab(),
 
       // REWARDS
-      _ComingSoon(
-        icon: Icons.emoji_events_rounded,
-        title: 'Rewards',
-        message: 'Stars, badges and surprises are coming soon.',
-        onHome: () {
-          setState(() {
-            _index = 0;
-          });
-        },
-      ),
+      const RewardsTab(),
 
       // SETTINGS
       // SETTINGS
@@ -519,63 +511,6 @@ class _NavButton extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-// =============================================================
-// COMING SOON SCREEN
-// =============================================================
-
-class _ComingSoon extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String message;
-  final VoidCallback onHome;
-
-  const _ComingSoon({
-    required this.icon,
-    required this.title,
-    required this.message,
-    required this.onHome,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpace.s24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const LumiFace(size: 90, color: Colors.white),
-
-            SizedBox(height: AppSpace.s16),
-
-            Icon(icon, size: AppSize.iconXl, color: Fg.btn),
-
-            SizedBox(height: AppSpace.s8),
-
-            Text(title, style: AppText.titleLg.c(Fg.ink)),
-
-            SizedBox(height: AppSpace.s6),
-
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppText.body.c(Fg.muted),
-            ),
-
-            SizedBox(height: AppSpace.s20),
-
-            OutlinedButton.icon(
-              onPressed: onHome,
-              icon: Icon(Icons.home_rounded, size: AppSize.iconSm),
-              label: const Text('Back to Home'),
-            ),
-          ],
         ),
       ),
     );
