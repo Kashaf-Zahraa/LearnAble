@@ -215,6 +215,23 @@ def put_subjects(data: SubjectsIn, user: User = Depends(current_user), db: Sessi
     if unknown:
         raise HTTPException(status_code=400, detail=f"Unknown subject: {sorted(unknown)}")
 
+    # Sirf wohi subjects jo learner ke grade ke courses mein hain
+    # (grade abhi set nahi hui to purana behaviour, taake profile flow na tute)
+    if learner.grade:
+        grade_subjects = {
+            r[0]
+            for r in db.execute(
+                text("SELECT DISTINCT subject_id FROM courses WHERE grade = :g"),
+                {"g": learner.grade},
+            )
+        }
+        not_for_grade = ids - grade_subjects
+        if not_for_grade:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Subject not available for {learner.grade}: {sorted(not_for_grade)}",
+            )
+
     db.query(LearnerSubject).filter(LearnerSubject.learner_id == learner.user_id).delete()
     for sid in ids:
         db.add(LearnerSubject(learner_id=learner.user_id, subject_id=sid))
